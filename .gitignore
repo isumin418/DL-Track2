@@ -7,3 +7,4 @@ models/
 results/raw/*
 !results/raw/.gitkeep
 submission/
+.venv-convert/

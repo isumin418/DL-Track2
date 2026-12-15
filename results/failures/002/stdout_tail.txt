@@ -1,0 +1,142 @@
+
+=================================== ERRORS ====================================
+_ ERROR collecting bin/llama-src-b13304/llama.cpp-b13304/gguf-py/tests/test_gguf_reader_validation.py _
+ImportError while importing test module 'C:\work\DL-Track2\bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\test_gguf_reader_validation.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\isumi\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\__init__.py:1: in <module>
+    from .test_metadata import *
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\test_metadata.py:12: in <module>
+    import gguf
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\gguf\__init__.py:2: in <module>
+    from .lazy import *
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\gguf\lazy.py:7: in <module>
+    import numpy as np
+E   ModuleNotFoundError: No module named 'numpy'
+_ ERROR collecting bin/llama-src-b13304/llama.cpp-b13304/gguf-py/tests/test_gguf_writer.py _
+ImportError while importing test module 'C:\work\DL-Track2\bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\test_gguf_writer.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\isumi\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\__init__.py:1: in <module>
+    from .test_metadata import *
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\test_metadata.py:12: in <module>
+    import gguf
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\gguf\__init__.py:2: in <module>
+    from .lazy import *
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\gguf\lazy.py:7: in <module>
+    import numpy as np
+E   ModuleNotFoundError: No module named 'numpy'
+_ ERROR collecting bin/llama-src-b13304/llama.cpp-b13304/gguf-py/tests/test_metadata.py _
+ImportError while importing test module 'C:\work\DL-Track2\bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\test_metadata.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\isumi\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\__init__.py:1: in <module>
+    from .test_metadata import *
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\test_metadata.py:12: in <module>
+    import gguf
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\gguf\__init__.py:2: in <module>
+    from .lazy import *
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\gguf\lazy.py:7: in <module>
+    import numpy as np
+E   ModuleNotFoundError: No module named 'numpy'
+_ ERROR collecting bin/llama-src-b13304/llama.cpp-b13304/gguf-py/tests/test_quants.py _
+ImportError while importing test module 'C:\work\DL-Track2\bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\test_quants.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\isumi\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\__init__.py:1: in <module>
+    from .test_metadata import *
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\tests\test_metadata.py:12: in <module>
+    import gguf
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\gguf\__init__.py:2: in <module>
+    from .lazy import *
+bin\llama-src-b13304\llama.cpp-b13304\gguf-py\gguf\lazy.py:7: in <module>
+    import numpy as np
+E   ModuleNotFoundError: No module named 'numpy'
+_ ERROR collecting bin/llama-src-b13304/llama.cpp-b13304/scripts/hip/test_gcn_cdna_metrics.py _
+ImportError while importing test module 'C:\work\DL-Track2\bin\llama-src-b13304\llama.cpp-b13304\scripts\hip\test_gcn_cdna_metrics.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\isumi\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bin\llama-src-b13304\llama.cpp-b13304\scripts\hip\test_gcn_cdna_metrics.py:12: in <module>
+    import yaml
+E   ModuleNotFoundError: No module named 'yaml'
+_ ERROR collecting bin/llama-src-b13304/llama.cpp-b13304/scripts/snapdragon/qdc/tests _
+C:\Users\isumi\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv\Lib\site-packages\_pytest\assertion\rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+bin\llama-src-b13304\llama.cpp-b13304\scripts\snapdragon\qdc\tests\conftest.py:6: in <module>
+    from appium import webdriver
+E   ModuleNotFoundError: No module named 'appium'
+_ ERROR collecting bin/llama-src-b13304/llama.cpp-b13304/tests/test_conversion_fp8.py _
+ImportError while importing test module 'C:\work\DL-Track2\bin\llama-src-b13304\llama.cpp-b13304\tests\test_conversion_fp8.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\isumi\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bin\llama-src-b13304\llama.cpp-b13304\tests\test_conversion_fp8.py:18: in <module>
+    import numpy as np
+E   ModuleNotFoundError: No module named 'numpy'
+_ ERROR collecting bin/llama-src-b13304/llama.cpp-b13304/tests/test_kv_cache_scales.py _
+ImportError while importing test module 'C:\work\DL-Track2\bin\llama-src-b13304\llama.cpp-b13304\tests\test_kv_cache_scales.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\isumi\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bin\llama-src-b13304\llama.cpp-b13304\tests\test_kv_cache_scales.py:15: in <module>
+    import torch
+E   ModuleNotFoundError: No module named 'torch'
+__ ERROR collecting bin/llama-src-b13304/llama.cpp-b13304/tools/server/tests __
+C:\Users\isumi\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv\Lib\site-packages\_pytest\assertion\rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+bin\llama-src-b13304\llama.cpp-b13304\tools\server\tests\conftest.py:3: in <module>
+    from filelock import FileLock
+E   ModuleNotFoundError: No module named 'filelock'
+=========================== short test summary info ===========================
+ERROR bin/llama-src-b13304/llama.cpp-b13304/gguf-py/tests/test_gguf_reader_validation.py
+ERROR bin/llama-src-b13304/llama.cpp-b13304/gguf-py/tests/test_gguf_writer.py
+ERROR bin/llama-src-b13304/llama.cpp-b13304/gguf-py/tests/test_metadata.py
+ERROR bin/llama-src-b13304/llama.cpp-b13304/gguf-py/tests/test_quants.py
+ERROR bin/llama-src-b13304/llama.cpp-b13304/scripts/hip/test_gcn_cdna_metrics.py
+ERROR bin/llama-src-b13304/llama.cpp-b13304/scripts/snapdragon/qdc/tests - Mo...
+ERROR bin/llama-src-b13304/llama.cpp-b13304/tests/test_conversion_fp8.py
+ERROR bin/llama-src-b13304/llama.cpp-b13304/tests/test_kv_cache_scales.py
+ERROR bin/llama-src-b13304/llama.cpp-b13304/tools/server/tests - ModuleNotFou...
+!!!!!!!!!!!!!!!!!!! Interrupted: 9 errors during collection !!!!!!!!!!!!!!!!!!!
+9 errors in 3.19s
