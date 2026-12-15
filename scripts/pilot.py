@@ -1,13 +1,9 @@
 """U5b parser fixture collection. Preview only unless --execute is explicit."""
 
 import argparse
-from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import asdict
-from datetime import datetime, timezone
-import hashlib
 import json
 from pathlib import Path
-import platform
 import sys
 from uuid import uuid4
 
@@ -17,12 +13,6 @@ CONFIG = Path("config/experiment.json")
 MANIFEST = Path("results/processed/convert_manifest.json")
 RAW = Path("results/raw")
 PRECISION = schema.PRECISIONS[1]
-
-
-def _save(path, data):
-    with path.open("x", encoding="utf-8") as stream:
-        json.dump(data, stream, indent=2, ensure_ascii=False)
-        stream.write("\n")
 
 
 def pilot(execute, threads):
@@ -37,21 +27,10 @@ def pilot(execute, threads):
     if model.stat().st_size != entry["bytes"]:
         raise ValueError("GGUF 크기 불일치")
 
-    # Synthetic tokenizer probe only. Actual token counts must come from the log.
-    words = "one two three four five six seven eight".split()
-    prompt = " ".join(words[i % len(words)] for i in range(cfg["n_input"])).encode("ascii")
+    prompt = benchmark.make_prompt(cfg["n_input"])
     run_id = "pilot-u5b-" + uuid4().hex
     folder = RAW / run_id
-    command = [
-        str(engine), "--model", str(model), "--offline", "--device", "none",
-        "--gpu-layers", "0", "--no-kv-offload", "--no-op-offload", "--fit", "off",
-        "--threads", str(threads), "--threads-batch", str(threads),
-        "--ctx-size", str(cfg["ctx"]), "--cache-type-k", cfg["kv_dtype"],
-        "--cache-type-v", cfg["kv_dtype"], "--seed", str(cfg["seed"]),
-        "--temp", "0", "--predict", str(cfg["n_gen"]), "--ignore-eos",
-        "--warmup", "--perf", "--no-conversation", "--no-display-prompt",
-        "--simple-io", "--log-colors", "off", "--file", str(folder / "prompt.txt"),
-    ]
+    command = benchmark.completion_command([str(engine)], model, cfg, threads, folder)
     if not execute:
         print("DRY RUN", json.dumps(command, ensure_ascii=False))
         return 0
@@ -59,25 +38,12 @@ def pilot(execute, threads):
     hashes = validate.make_manifest([model, engine])
     if hashes[str(model)] != entry["sha256"]:
         raise ValueError("GGUF SHA-256 불일치")
-    folder.mkdir(parents=True, exist_ok=False)
     print(folder.resolve(), flush=True)
-    (folder / "prompt.txt").write_bytes(prompt)
-    (folder / "experiment.json").write_bytes(config_bytes)
-    _save(folder / "run.json", {
-        "run_id": run_id, "stage": "pilot", "include_in_aggregate": False,
-        "experiment_version": cfg["experiment_version"], "precision": PRECISION,
-        "llama_cpp_tag": manifest["llama_cpp_tag"], "command": command,
-        "threads": threads, "cwd": str(Path.cwd()), "python": sys.version,
-        "os": platform.platform(), "cpu": platform.processor(),
-        "sha256": {**hashes, "prompt.txt": hashlib.sha256(prompt).hexdigest(),
-                   "experiment.json": hashlib.sha256(config_bytes).hexdigest()},
-        "started_at": datetime.now(timezone.utc).isoformat(),
+    result = benchmark.record_run(folder, command, prompt, config_bytes, hashes, {
+        "stage": "pilot", "include_in_aggregate": False,
+        benchmark.VERSION: cfg[benchmark.VERSION], benchmark.PRECISION: PRECISION,
+        "llama_cpp_tag": manifest["llama_cpp_tag"], "threads": threads,
     })
-    with (folder / "stdout.txt").open("x", encoding="utf-8", newline="") as out, \
-            (folder / "stderr.txt").open("x", encoding="utf-8", newline="") as err, \
-            redirect_stdout(out), redirect_stderr(err):
-        result = benchmark.run_process(command, timeout=180)
-    _save(folder / "measurement.json", asdict(result))
     print(json.dumps(asdict(result), ensure_ascii=False))
     return result.returncode or int(result.error is not None)
 

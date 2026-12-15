@@ -3,7 +3,7 @@
 | 일정 | 작업 | 완료 조건 | 상태 | 다음 작업 | 막힌 이유 | 증거 경로 |
 |---|---|---|---|---|---|---|
 | D1 | 요구사항·문서 정리, 환경과 코어 구성 점검, 실행 기록 도구 준비, 기준선 예비 실행 | 원본 리비전, 실행 도구, CPU 실행 로그 확보 | 진행 중 | 실행 기록 도구 준비 및 환경 확인 | | `scripts/schema.py`, `tests/test_schema.py`, `config/experiment.json` |
-| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개 검증, U4 합성 문항 및 U5a 더미 검사 통과, U5b Q8_0 예비 로그 검증 완료 | U5c 반복·순환·CSV 구현, 문항 초안·독립 풀이 분리 | 실제 문항·본 실험 스레드 수 미확정 | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt`, `tests/test_questions.py`, `tests/test_benchmark.py` |
+| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개, U4 합성 문항, U5a 더미, U5b Q8_0 예비 로그 및 U5c 더미 5회 순환 검증 완료 | U6 평가기 구현, 문항 초안·독립 풀이 분리 | 실제 문항·본 실험 스레드 수 미확정 | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt`, `tests/test_questions.py`, `tests/test_benchmark.py`, `tests/test_series.py` |
 | D3 | 정밀도별 성능 실험 A | 조건별 유효 5회 확보, 누락·중복 검사 통과 | | | | |
 | D4 | 정확도 B와 KV 실험 C·D | 문항별 판정 90건과 길이별 로그 확보 | | | | |
 | D5 | 집계·그래프, 사용자 가설 작성 후 AI 반박, 독립 검산, 2-1~2-4 초안 | 수치 출처 확인, 가설 기록, 필수 문항과 AI 오류 사례 점검 | | | | |
@@ -24,6 +24,14 @@
 | 2026-12-15 | U5a에서 `run_logged`가 전달한 대상 PID의 Windows 최대 작업 집합을 10 ms 간격으로 조회 | RSS 표본 최댓값 | PRD 5.3에 따라 부모·실행기 메모리 제외 | `scripts/benchmark.py`, `scripts/run_logged.py`, `tests/test_benchmark.py` 변경. 전체 126개 통과 | 모델 미실행, U5b는 실제 예비 로그 필요 |
 | 2026-12-15 | U5b 파서 초안에서 sampler 토큰 수와 decode 실행 횟수를 구분 | 요청 길이로 대체 | PRD 5.3의 실제 처리량 유지 | `scripts/benchmark.py`, `tests/test_benchmark.py` 변경. b13304 소스 형식 기반 합성 테스트 포함 142개 통과 | `results/raw/`에 예비 로그 미확인. 기존 stderr.txt와 대조 전까지 U5b 미완료 |
 | 2026-12-15 | U5b에서 b13304 단일 completion의 생성 수와 decode 평가 횟수 분리 | 요청 길이 대입 | 실제 sampler 누계에 입력도 포함 | 생성 수는 누계에서 입력을 뺀 후 decode 횟수와 교차 확인. 근거가 불충분하면 미확인 | 본 집계 제외 |
+| 2026-12-15 | U5c에서 정밀도별 사전 워밍업 1회 후 회차마다 시작 순서를 한 칸씩 순환 | 고정 순서 | PRD 5.1의 워밍업 제외와 순서 순환 | `scripts/benchmark.py`, `scripts/pilot.py`, `tests/test_series.py` 변경. 임시 더미 18회 중 CSV 15행, 9개 검사 통과. 전체 157개 통과 | 본 실험 미실시 |
+
+## U5c 반복 측정
+
+- `scripts.benchmark series` 기본 동작은 일정 미리보기다. 본 실행은 별도 승인과 설정 확정 후 진행한다. 초안의 미확정 스레드 수로는 시작하지 않는다.
+- 정밀도별 사전 워밍업은 원자료만 남긴다. 각 측정은 새 프로세스에서 엔진 내장 워밍업을 유지해 프로세스 최대 작업 집합에 포함하고, 속도는 단계별 시간 로그에서 읽는다.
+- 회차 사이 대기 초와 슬롯별 추가 시도 횟수는 각각 `--wait-s`, `--retries`로 지정하며 기본값은 모두 0이다. 재시도는 같은 회차·정밀도로 수행하고 실패·제외 행에 대체 실행 ID를 기록한다.
+- `results/raw/<run_id>/`에 실행 근거를, `results/processed/<batch_id>/`에 설정 사본과 `measurements.csv`를 보존한다. U5c 검증은 임시 폴더에서만 수행했다.
 
 ## U5b Q8_0 예비 실행
 
