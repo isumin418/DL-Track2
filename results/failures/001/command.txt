@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q"
+  ],
+  "cwd": "C:\\work\\DL-Track2",
+  "label": "",
+  "timeout": null
+}

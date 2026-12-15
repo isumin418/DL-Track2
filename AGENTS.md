@@ -15,7 +15,7 @@ Python은 프로젝트 .venv를 쓴다. C++ 빌드 도구는 없다. llama.cpp�
 3. results/raw/는 덮어쓰거나 편집하지 않는다. 실행마다 고유한 run_id 폴더를 만든다.
 4. 열 이름, 상태 값, 단위는 scripts/schema.py가 정본이다. 하드코딩하지 않고 가져다 쓴다.
 5. 조건이 바뀌면 experiment_version을 새로 부여한다. 다른 버전의 결과를 한 집계에 섞지 않는다.
-6. 명령 실행은 scripts/run_logged.py를 통한다(실패 자동 보존). 사용자가 CPU 측정 중이라고 하면 다른 작업을 하지 않는다.
+6. 명령 실행은 scripts/run_logged.py를 통한다(실패 자동 보존). run_logged.py가 생기기 전 부트스트랩 구간은 직접 실행 허용. 사용자가 CPU 측정 중이라고 하면 다른 작업을 하지 않는다. 명령에 `python`만 쓰지 말고 항상 `.\.venv\Scripts\python.exe`를 전체 경로로 지정한다(Windows는 PATH보다 실행 중인 Python 폴더를 먼저 찾는다).
 7. 단위는 제출 표 MB(10^6 B), KV 계산은 KiB·MiB(2^10, 2^20 B)다.
 8. 새 의존성은 먼저 질문한다. 허용: psutil, pytest. 지시받은 파일 밖은 수정하지 않는다.
 9. 모델 다운로드, 실제 모델 실행, 측정은 사용자가 지시할 때만 한다.

@@ -1,0 +1,1 @@
+C:\Users\isumi\miniconda3\python.exe: No module named pytest
