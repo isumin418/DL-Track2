@@ -3,7 +3,7 @@
 | 일정 | 작업 | 완료 조건 | 상태 | 다음 작업 | 막힌 이유 | 증거 경로 |
 |---|---|---|---|---|---|---|
 | D1 | 요구사항·문서 정리, 환경과 코어 구성 점검, 실행 기록 도구 준비, 기준선 예비 실행 | 원본 리비전, 실행 도구, CPU 실행 로그 확보 | 진행 중 | 실행 기록 도구 준비 및 환경 확인 | | `scripts/schema.py`, `tests/test_schema.py`, `config/experiment.json` |
-| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개 크기·SHA-256 대조 완료 | U4 문항 검사 구현 | | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt` |
+| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개 크기·SHA-256 대조 완료, U4 합성 문항 검사 통과 | 문항 초안·독립 풀이 분리, U5a 더미 측정 | 실제 문항 미확정 | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt`, `tests/test_questions.py` |
 | D3 | 정밀도별 성능 실험 A | 조건별 유효 5회 확보, 누락·중복 검사 통과 | | | | |
 | D4 | 정확도 B와 KV 실험 C·D | 문항별 판정 90건과 길이별 로그 확보 | | | | |
 | D5 | 집계·그래프, 사용자 가설 작성 후 AI 반박, 독립 검산, 2-1~2-4 초안 | 수치 출처 확인, 가설 기록, 필수 문항과 AI 오류 사례 점검 | | | | |
@@ -20,3 +20,11 @@
 | 2026-12-15 | validate.py에서 성능 CSV 9개 항목과 SHA-256 검사 | | PRD 4.5·5.3·5.6에 따라 집계 전 오류 확인 | 파일 크기 정수 형식 위반은 FAIL, 동일 정밀도 내 크기 차이는 MANUAL, FAIL이 있을 때만 종료 코드 1 | 없음 |
 | 2026-12-15 | U3에서 별도 변환용 Python으로 F32를 만들고 Q8_0·Q4_K_M을 각각 F32에서 생성 | 순차 재양자화 | PRD 3.1의 동일 기준 파일 유지 | 기존 출력 보호, 바이트·SHA-256·명령·태그 기록 | 실제 변환 미실시 |
 | 2026-12-15 | U3 실제 변환 후 GGUF 3개 검증, Python 3.13.12 환경 목록 35개 보존 후 사용자 승인으로 `.venv-convert` 삭제 | 환경 유지 | 디스크 공간 확보 | 재변환 시 변환 환경 재구성 필요, 원본과 GGUF 유지 | 추론은 미확인 |
+| 2026-12-15 | U4 원본 JSONL과 모델 입력 분리, 산술 정답을 유리수로 재계산 | 원본 행 전체 전달 | PRD 4.5·4.6·5.4의 정답 노출 방지 | `scripts/schema.py`, `scripts/validate.py`, `tests/test_questions.py` 변경. 예측 열 수 가정 오류(`results/failures/003`) 수정 후 전체 115개 통과 | 최종 문항 확정 전 재검사 |
+
+## U4 문항 계약
+
+- UTF-8 JSONL 한 줄에 `question_id`, `category`, `question`, `choices`, `correct_answer`, `rationale`을 기록한다. ID는 문자열, 선택지는 A~D를 키로 하는 문자열 객체, 정답은 문자 하나다.
+- 기초 상식, 산술·수학, 논리 추론 각 10개가 최종 검사 대상이다. 산술·수학에만 `expression`을 추가한다. 200자 이내의 정수·소수와 괄호, 사칙연산을 사용하며 선택지는 단위 없는 정수·소수·분수로 쓴다. 질문과 수식의 대응은 사람이 검토한다.
+- `schema.model_input`은 질문과 선택지만 반환한다. 선택 인자 `--inputs`로 이 두 필드만 담은 같은 순서의 JSONL을 대조한다. 실제 문항과 해시는 독립 풀이와 사용자 확인 전까지 확정하지 않는다.
+- 최종 검사 명령은 `.\.venv\Scripts\python.exe -m scripts.run_logged -- .\.venv\Scripts\python.exe -m scripts.validate questions --jsonl data/questions.jsonl`이다.

@@ -1,12 +1,16 @@
 """Read-only checks for performance CSVs and SHA-256 manifests."""
 
 import argparse
+import ast
 from collections import Counter, defaultdict
 import csv
 from dataclasses import dataclass
+from fractions import Fraction
 import hashlib
 import json
 import math
+import operator
+import re
 from pathlib import Path
 
 from . import schema
@@ -202,6 +206,133 @@ def validate_hash(manifest_path):
     return results
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"중복 JSON 키 {key}")
+        result[key] = value
+    return result
+
+
+def _read_jsonl(path):
+    with Path(path).open(encoding="utf-8-sig") as stream:
+        for line, raw in enumerate(stream, 1):
+            try:
+                yield line, json.loads(raw, object_pairs_hook=_unique_object)
+            except ValueError as exc:
+                raise ValueError(f"{line}행 {exc}") from exc
+
+
+def _calculate(expression):
+    """Exact, bounded arithmetic. No Python code is evaluated."""
+    if len(expression) > 200 or not re.fullmatch(r"[0-9.()+*/ \t-]+", expression):
+        raise ValueError("숫자·괄호·사칙연산만 허용")
+    source = expression.strip()
+    operators = {ast.Add: operator.add, ast.Sub: operator.sub,
+                 ast.Mult: operator.mul, ast.Div: operator.truediv}
+
+    def visit(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return Fraction(ast.get_source_segment(source, node))
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            number = visit(node.operand)
+            return -number if isinstance(node.op, ast.USub) else number
+        if isinstance(node, ast.BinOp) and type(node.op) in operators:
+            return operators[type(node.op)](visit(node.left), visit(node.right))
+        raise ValueError("지원하지 않는 연산")
+
+    return visit(ast.parse(source, mode="eval").body)
+
+
+def _check_arithmetic(row):
+    expected = _calculate(row[schema.EXPRESSION])
+    matches = []
+    for label, value in row[schema.CHOICES].items():
+        text = value.strip()
+        if len(text) > 200 or not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|[0-9]+/[0-9]+)", text):
+            raise ValueError("산술 선택지는 정수·소수·분수로 작성")
+        if Fraction(text) == expected:
+            matches.append(label)
+    if matches != [row[schema.CORRECT_ANSWER]]:
+        raise ValueError("계산과 일치하는 유일한 선택지가 지정 정답과 다름")
+
+
+def _check_input(row, payload):
+    expected = schema.model_input(row)
+    if payload != expected or set(payload) != {schema.QUESTION, schema.CHOICES}:
+        raise ValueError("질문·선택지 외 필드 또는 입력 불일치")
+    for text in (payload[schema.QUESTION], *payload[schema.CHOICES].values()):
+        rationale = row[schema.RATIONALE].strip()
+        if (re.search(r"(?:정답|답|해설|근거|correct_answer|rationale)\s*[:：=]", text, re.I)
+                or re.search(r"정답\s*(?:은|는|이|가)\s*[A-D]\b", text, re.I)
+                or rationale == text.strip() or (len(rationale) >= 8 and rationale in text)):
+            raise ValueError("정답 또는 근거 노출 의심")
+
+
+def validate_questions(path, inputs=None):
+    """Check the final set. Optional input JSONL must match its model view in order."""
+    try:
+        rows = list(_read_jsonl(path))
+        supplied = None if inputs is None else [obj for _, obj in _read_jsonl(inputs)]
+    except (OSError, ValueError) as exc:
+        return [Result("JSONL", "FAIL", str(exc))]
+
+    categories, answers = Counter(), Counter()
+    ids = set()
+    errors = defaultdict(list)
+    if supplied is not None and len(supplied) != len(rows):
+        errors["모델 입력"].append("입력 행 수 불일치")
+    for line, row in rows:
+        try:
+            schema.validate_question(row)
+        except ValueError as exc:
+            errors["문항 형식"].append(f"{line}행 {exc}")
+            continue
+        key = row[schema.QUESTION_ID].strip()
+        if key in ids:
+            errors["문항 ID"].append(f"{line}행 중복")
+        ids.add(key)
+        categories[row[schema.CATEGORY]] += 1
+        answers[row[schema.CORRECT_ANSWER]] += 1
+        if row[schema.CATEGORY] == schema.ARITHMETIC:
+            try:
+                _check_arithmetic(row)
+            except (SyntaxError, ValueError, ZeroDivisionError) as exc:
+                errors["산술 재계산"].append(f"{line}행 {exc}")
+        payload = schema.model_input(row) if supplied is None else (
+            supplied[line - 1] if line <= len(supplied) else None)
+        try:
+            _check_input(row, payload)
+        except ValueError as exc:
+            errors["모델 입력"].append(f"{line}행 {exc}")
+
+    required = {c: schema.QUESTIONS_PER_CATEGORY for c in schema.QUESTION_CATEGORIES}
+    if categories != required:
+        errors["유형별 개수"].append(f"실제 {dict(categories)}, 기대 {required}")
+    if any(answers[label] not in (7, 8) for label in schema.CHOICE_LABELS):
+        errors["정답 위치"].append(f"각 7~8개 필요, 실제 {dict(answers)}")
+    evidence = {
+        "문항 형식": f"{len(rows)}행의 필드·선택지·단일 정답 검사",
+        "문항 ID": f"고유 ID {len(ids)}개",
+        "유형별 개수": str(dict(categories)),
+        "정답 위치": str(dict(answers)),
+        "산술 재계산": f"{categories[schema.ARITHMETIC]}개 수식 검사",
+        "모델 입력": "제공된 입력 대조" if supplied is not None else "내부 생성 입력 검사",
+    }
+    results = []
+    for name, evidence_text in evidence.items():
+        if errors[name]:
+            results.append(Result(name, "FAIL", " | ".join(errors[name])))
+        elif errors["문항 형식"] and name != "문항 형식":
+            results.append(Result(name, "MANUAL", "형식 오류 수정 후 재검사 필요"))
+        else:
+            results.append(Result(name, "PASS", evidence_text))
+    results.append(Result("독립 검토", "MANUAL",
+                          "상식 출처, 논리·산술식과 질문의 일치, 복수 정답·모호성 및 노출 여부 확인"))
+    return results
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
@@ -209,9 +340,14 @@ def main(argv=None):
     perf.add_argument("--csv", required=True)
     perf.add_argument("--config", required=True)
     commands.add_parser("hash").add_argument("--manifest", required=True)
+    questions = commands.add_parser("questions")
+    questions.add_argument("--jsonl", required=True)
+    questions.add_argument("--inputs", help="정답과 근거를 제외한 입력 JSONL")
     args = parser.parse_args(argv)
     if args.command == "perf":
         results = validate_perf(args.csv, args.config)
+    elif args.command == "questions":
+        results = validate_questions(args.jsonl, args.inputs)
     else:
         results = validate_hash(args.manifest)
     for result in results:

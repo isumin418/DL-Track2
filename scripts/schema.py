@@ -8,9 +8,11 @@ PERF_COLUMNS = (
     "peak_mem_bytes", "file_bytes", "status", "exclude_reason",
     "replacement_run_id",
 )
+QUESTION_ID = "question_id"
+CORRECT_ANSWER = "correct_answer"
 PRED_COLUMNS = (
     "run_id", "experiment_version",
-    "question_id", "precision", "raw_response", "extracted", "correct_answer",
+    QUESTION_ID, "precision", "raw_response", "extracted", CORRECT_ANSWER,
     "verdict", "format_error",
 )
 KV_COLUMNS = (
@@ -20,6 +22,14 @@ KV_COLUMNS = (
 )
 STATUS = ("ok", "failed", "excluded")
 PRECISIONS = ("f32", "q8_0", "q4_k_m")
+CATEGORY, QUESTION, CHOICES, RATIONALE, EXPRESSION = (
+    "category", "question", "choices", "rationale", "expression",
+)
+QUESTION_FIELDS = (QUESTION_ID, CATEGORY, QUESTION, CHOICES, CORRECT_ANSWER, RATIONALE)
+CHOICE_LABELS = ("A", "B", "C", "D")
+ARITHMETIC = "산술·수학"
+QUESTION_CATEGORIES = ("기초 상식", ARITHMETIC, "논리 추론")
+QUESTIONS_PER_CATEGORY = 10
 MB = 10**6
 KIB = 2**10
 MIB = 2**20
@@ -85,7 +95,7 @@ def validate_row(name, row):
     elif name == "pred":
         if _empty(row["question_id"]) or _empty(row["verdict"]):
             raise ValueError("Missing question_id or verdict")
-        choices = ("A", "B", "C", "D")
+        choices = CHOICE_LABELS
         if row["correct_answer"] not in choices:
             raise ValueError("Invalid correct_answer")
         flag = str(row["format_error"]).lower()
@@ -108,6 +118,37 @@ def validate_row(name, row):
             _number("observed_bytes", row["observed_bytes"])
             if _empty(row["observe_method"]):
                 raise ValueError("Missing observe_method")
+
+
+def model_input(row):
+    """Only the question and four ordered choice texts cross the model boundary."""
+    return {QUESTION: row[QUESTION],
+            CHOICES: {label: row[CHOICES][label] for label in CHOICE_LABELS}}
+
+
+def validate_question(row):
+    """Validate one JSONL object. Arithmetic rows additionally require expression."""
+    if not isinstance(row, dict):
+        raise ValueError("JSON 객체 필요")
+    fields = set(QUESTION_FIELDS)
+    if row.get(CATEGORY) == ARITHMETIC:
+        fields.add(EXPRESSION)
+    if set(row) != fields:
+        raise ValueError(f"누락 또는 추가 필드 {sorted(fields ^ set(row))}")
+    for field in fields - {CHOICES}:
+        if not isinstance(row[field], str) or not row[field].strip():
+            raise ValueError(f"{field}에 비어 있지 않은 문자열 필요")
+    if row[CATEGORY] not in QUESTION_CATEGORIES:
+        raise ValueError(f"{CATEGORY} 유형 오류")
+    if row[CORRECT_ANSWER] not in CHOICE_LABELS:
+        raise ValueError(f"{CORRECT_ANSWER}에 A~D 중 하나 필요")
+    choices = row[CHOICES]
+    if not isinstance(choices, dict) or set(choices) != set(CHOICE_LABELS):
+        raise ValueError(f"{CHOICES}에 A~D 네 항목 필요")
+    if any(not isinstance(v, str) or not v.strip() for v in choices.values()):
+        raise ValueError("빈 선택지 또는 문자열이 아닌 선택지")
+    if len({" ".join(v.split()).casefold() for v in choices.values()}) != len(CHOICE_LABELS):
+        raise ValueError("선택지 중복")
 
 
 if __name__ == "__main__":
