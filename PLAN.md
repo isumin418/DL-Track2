@@ -3,7 +3,7 @@
 | 일정 | 작업 | 완료 조건 | 상태 | 다음 작업 | 막힌 이유 | 증거 경로 |
 |---|---|---|---|---|---|---|
 | D1 | 요구사항·문서 정리, 환경과 코어 구성 점검, 실행 기록 도구 준비, 기준선 예비 실행 | 원본 리비전, 실행 도구, CPU 실행 로그 확보 | 진행 중 | 실행 기록 도구 준비 및 환경 확인 | | `scripts/schema.py`, `tests/test_schema.py`, `config/experiment.json` |
-| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개, U4 합성 문항, U5a 더미, U5b Q8_0 예비 로그 및 U5c 더미 5회 순환 검증 완료 | U6 평가기 구현, 문항 초안·독립 풀이 분리 | 실제 문항·본 실험 스레드 수 미확정 | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt`, `tests/test_questions.py`, `tests/test_benchmark.py`, `tests/test_series.py` |
+| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개, U4 합성 문항, U5a 더미, U5b Q8_0 예비 로그, U5c 더미 순환 및 U6 샘플 채점 검증 완료 | 문항 초안과 독립 풀이 분리, 별도 예비 문항으로 8토큰 출력 확인 | 실제 문항·본 실험 스레드 수 미확정 | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt`, `tests/test_questions.py`, `tests/test_benchmark.py`, `tests/test_series.py`, `tests/test_evaluate.py` |
 | D3 | 정밀도별 성능 실험 A | 조건별 유효 5회 확보, 누락·중복 검사 통과 | | | | |
 | D4 | 정확도 B와 KV 실험 C·D | 문항별 판정 90건과 길이별 로그 확보 | | | | |
 | D5 | 집계·그래프, 사용자 가설 작성 후 AI 반박, 독립 검산, 2-1~2-4 초안 | 수치 출처 확인, 가설 기록, 필수 문항과 AI 오류 사례 점검 | | | | |
@@ -25,6 +25,13 @@
 | 2026-12-15 | U5b 파서 초안에서 sampler 토큰 수와 decode 실행 횟수를 구분 | 요청 길이로 대체 | PRD 5.3의 실제 처리량 유지 | `scripts/benchmark.py`, `tests/test_benchmark.py` 변경. b13304 소스 형식 기반 합성 테스트 포함 142개 통과 | `results/raw/`에 예비 로그 미확인. 기존 stderr.txt와 대조 전까지 U5b 미완료 |
 | 2026-12-15 | U5b에서 b13304 단일 completion의 생성 수와 decode 평가 횟수 분리 | 요청 길이 대입 | 실제 sampler 누계에 입력도 포함 | 생성 수는 누계에서 입력을 뺀 후 decode 횟수와 교차 확인. 근거가 불충분하면 미확인 | 본 집계 제외 |
 | 2026-12-15 | U5c에서 정밀도별 사전 워밍업 1회 후 회차마다 시작 순서를 한 칸씩 순환 | 고정 순서 | PRD 5.1의 워밍업 제외와 순서 순환 | `scripts/benchmark.py`, `scripts/pilot.py`, `tests/test_series.py` 변경. 임시 더미 18회 중 CSV 15행, 9개 검사 통과. 전체 157개 통과 | 본 실험 미실시 |
+| 2026-12-15 | U6에서 답안 전체가 사전 지정 형식과 일치할 때만 추출 | 첫 문자 추출 | 복수 답·설명·무응답을 형식 오류로 구분 | `config/experiment.json`, `scripts/evaluate.py`, `scripts/benchmark.py`, `tests/test_evaluate.py` 변경. 샘플 CSV 90행, 전체 테스트 201개 통과 | 실모델 출력 형식은 미검증 |
+
+## U6 샘플 응답 검증
+
+- `scripts.evaluate --questions <문항.jsonl> --responses <응답.jsonl>`은 추론 없이 채점한다. 응답 한 줄의 필수 필드는 `question_id`, `precision`, `raw_response`다. 모든 문항·정밀도 조합이 한 번씩 있어야 한다. 무응답은 빈 문자열로 기록하고, 실행 실패 및 기록 누락은 채점에서 차단한다.
+- 앞뒤 공백을 제거한 후 A~D 각각에 대해 `A`, `A.`, `(A)`, `답: A` 형식만 허용한다. 원문은 보존한다. `verdict`와 `format_error`는 불리언이고 형식 오류는 오답이며 F32 일치에서도 제외한다. 두 비율의 분모는 전체 문항 수다.
+- 샘플 시험은 임시 폴더에서만 수행했다. 실제 평가 전 별도 예비 문항으로 8토큰 제한과 답안 형식을 확인하고 문항·설정·버전을 확정해야 한다. 실행 실패만 한 번 재시도한다.
 
 ## U5c 반복 측정
 

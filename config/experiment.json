@@ -11,6 +11,11 @@
   "kv_dtype": "f16",
   "cpu_only": true,
   "experiment_version": "v0-draft",
+  "evaluation": {
+    "max_new_tokens": 8,
+    "instruction": "다음 문제에서 가장 적절한 선택지 하나를 고르세요. 설명 없이 A, B, C, D 중 대문자 한 글자만 출력하세요.",
+    "answer_formats": ["{choice}", "{choice}.", "({choice})", "답: {choice}"]
+  },
   "_comment": {
     "model_revision": "예비 실행 후 확정",
     "threads": "예비 실행 후 확정"

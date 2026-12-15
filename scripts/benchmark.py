@@ -186,14 +186,16 @@ def make_prompt(n_input):
     return " ".join(words[i % len(words)] for i in range(n_input)).encode("ascii")
 
 
-def completion_command(engine, model, cfg, threads, folder):
+def completion_command(engine, model, cfg, threads, folder, *, evaluation=False):
+    limit = cfg["evaluation"]["max_new_tokens"] if evaluation else cfg["n_gen"]
     return [
         *engine, "--model", str(model), "--offline", "--device", "none",
         "--gpu-layers", "0", "--no-kv-offload", "--no-op-offload", "--fit", "off",
         "--threads", str(threads), "--threads-batch", str(threads),
         "--ctx-size", str(cfg["ctx"]), "--cache-type-k", cfg["kv_dtype"],
         "--cache-type-v", cfg["kv_dtype"], "--seed", str(cfg["seed"]),
-        "--temp", "0", "--predict", str(cfg["n_gen"]), "--ignore-eos",
+        "--temp", "0", "--predict", str(limit),
+        *(["--no-escape"] if evaluation else ["--ignore-eos"]),
         "--warmup", "--perf", "--no-conversation", "--no-display-prompt",
         "--simple-io", "--log-colors", "off", "--file", str(folder / "prompt.txt"),
     ]
