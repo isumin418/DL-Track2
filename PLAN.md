@@ -3,7 +3,7 @@
 | 일정 | 작업 | 완료 조건 | 상태 | 다음 작업 | 막힌 이유 | 증거 경로 |
 |---|---|---|---|---|---|---|
 | D1 | 요구사항·문서 정리, 환경과 코어 구성 점검, 실행 기록 도구 준비, 기준선 예비 실행 | 원본 리비전, 실행 도구, CPU 실행 로그 확보 | 진행 중 | 실행 기록 도구 준비 및 환경 확인 | | `scripts/schema.py`, `tests/test_schema.py`, `config/experiment.json` |
-| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개 크기·SHA-256 대조 완료, U4 합성 문항 검사 통과 | 문항 초안·독립 풀이 분리, U5a 더미 측정 | 실제 문항 미확정 | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt`, `tests/test_questions.py` |
+| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개 검증, U4 합성 문항 및 U5a 더미 메모리 검사 통과 | 문항 초안·독립 풀이 분리, 승인 후 예비 실행 | 실제 문항 미확정, U5b용 실측 로그 미확보 | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt`, `tests/test_questions.py`, `tests/test_benchmark.py` |
 | D3 | 정밀도별 성능 실험 A | 조건별 유효 5회 확보, 누락·중복 검사 통과 | | | | |
 | D4 | 정확도 B와 KV 실험 C·D | 문항별 판정 90건과 길이별 로그 확보 | | | | |
 | D5 | 집계·그래프, 사용자 가설 작성 후 AI 반박, 독립 검산, 2-1~2-4 초안 | 수치 출처 확인, 가설 기록, 필수 문항과 AI 오류 사례 점검 | | | | |
@@ -21,6 +21,13 @@
 | 2026-12-15 | U3에서 별도 변환용 Python으로 F32를 만들고 Q8_0·Q4_K_M을 각각 F32에서 생성 | 순차 재양자화 | PRD 3.1의 동일 기준 파일 유지 | 기존 출력 보호, 바이트·SHA-256·명령·태그 기록 | 실제 변환 미실시 |
 | 2026-12-15 | U3 실제 변환 후 GGUF 3개 검증, Python 3.13.12 환경 목록 35개 보존 후 사용자 승인으로 `.venv-convert` 삭제 | 환경 유지 | 디스크 공간 확보 | 재변환 시 변환 환경 재구성 필요, 원본과 GGUF 유지 | 추론은 미확인 |
 | 2026-12-15 | U4 원본 JSONL과 모델 입력 분리, 산술 정답을 유리수로 재계산 | 원본 행 전체 전달 | PRD 4.5·4.6·5.4의 정답 노출 방지 | `scripts/schema.py`, `scripts/validate.py`, `tests/test_questions.py` 변경. 예측 열 수 가정 오류(`results/failures/003`) 수정 후 전체 115개 통과 | 최종 문항 확정 전 재검사 |
+| 2026-12-15 | U5a에서 `run_logged`가 전달한 대상 PID의 Windows 최대 작업 집합을 10 ms 간격으로 조회 | RSS 표본 최댓값 | PRD 5.3에 따라 부모·실행기 메모리 제외 | `scripts/benchmark.py`, `scripts/run_logged.py`, `tests/test_benchmark.py` 변경. 전체 126개 통과 | 모델 미실행, U5b는 실제 예비 로그 필요 |
+
+## U5a 더미 프로세스 검증
+
+- 실측한 더미 최대 작업 집합은 추가 할당 0 B에서 20,439,040 B, 64 MiB에서 87,556,096 B였다. 두 실행의 차이는 67,117,056 B다. 모델 실측값에 포함하지 않는다.
+- 64 MiB 실행에서 가상환경 실행기 PID는 16352, 더미 자체 보고 및 측정 대상 PID는 26028이었다. 더미가 보고한 최대 작업 집합과 외부 측정값은 일치했고 해제 후 RSS는 20,443,136 B였다.
+- Windows의 `peak_wset`은 조회 시점까지의 최대값이다. 마지막 조회와 종료 사이의 증가분은 누락될 수 있다. `sampled_rss` 대체 방식은 조회 사이의 순간 피크도 놓칠 수 있다. 관측이 없으면 결측으로 처리한다.
 
 ## U4 문항 계약
 

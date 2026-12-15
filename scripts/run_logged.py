@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from threading import Event
 
 TAIL_BYTES = 64 * 1024
 FAILURES = Path("results/failures")
@@ -70,7 +71,7 @@ def _stop(process):
     process.wait()
 
 
-def _execute(command, timeout, tail, errors):
+def _execute(command, timeout, tail, errors, monitor=None):
     def keep_tail(text):
         tail.extend(text.encode("utf-8"))
         del tail[:-TAIL_BYTES]
@@ -86,7 +87,9 @@ def _execute(command, timeout, tail, errors):
         diagnostic(f"{command[0]}: {exc}")
         return 127 if isinstance(exc, FileNotFoundError) else 126
 
-    with child, ThreadPoolExecutor(max_workers=2) as workers:
+    with child, ThreadPoolExecutor(max_workers=3) as workers:
+        finished = Event()
+        observer = workers.submit(monitor, child.pid, finished) if monitor else None
         out = workers.submit(_pump, child.stdout, sys.stdout, keep_tail)
         err = workers.submit(_pump, child.stderr, sys.stderr, errors.write)
         try:
@@ -97,8 +100,12 @@ def _execute(command, timeout, tail, errors):
             timed_out = True
         else:
             timed_out = False
+        finally:
+            finished.set()
         out.result()
         err.result()
+        if observer is not None:
+            observer.result()
         if timed_out:
             diagnostic(f"Timeout after {timeout:g} seconds")
         return code
@@ -115,7 +122,8 @@ RESOLUTION = """## AI 제안과의 연관성
 """
 
 
-def main(argv=None):
+def main(argv=None, *, monitor=None):
+    """Optional monitor(pid, finished_event) runs alongside the child and pipe readers."""
     parser = argparse.ArgumentParser(usage="%(prog)s [--label LABEL] [--timeout SEC] -- COMMAND ...")
     parser.add_argument("--label", default="")
     parser.add_argument("--timeout", type=float)
@@ -134,7 +142,7 @@ def main(argv=None):
     tail = bytearray()
     with tempfile.SpooledTemporaryFile(max_size=1024**2, mode="w+", encoding="utf-8",
                                        newline="") as errors:
-        code = _execute(command, args.timeout, tail, errors)
+        code = _execute(command, args.timeout, tail, errors, monitor)
         if code == 0:
             return 0
 
