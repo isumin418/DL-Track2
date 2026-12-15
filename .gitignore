@@ -4,5 +4,6 @@ __pycache__/
 *.gguf
 bin/
 models/
-results/raw/
+results/raw/*
+!results/raw/.gitkeep
 submission/

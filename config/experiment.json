@@ -1,0 +1,18 @@
+{
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": null,
+  "precisions": ["f32", "q8_0", "q4_k_m"],
+  "seed": 42,
+  "threads": null,
+  "n_input": 256,
+  "n_gen": 128,
+  "ctx": 2048,
+  "repeats": 5,
+  "kv_dtype": "f16",
+  "cpu_only": true,
+  "experiment_version": "v0-draft",
+  "_comment": {
+    "model_revision": "예비 실행 후 확정",
+    "threads": "예비 실행 후 확정"
+  }
+}
