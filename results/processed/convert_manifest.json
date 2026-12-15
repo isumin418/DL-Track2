@@ -1,0 +1,44 @@
+{
+  "llama_cpp_tag": "b13304",
+  "files": [
+    {
+      "precision": "f32",
+      "path": "models\\gguf\\qwen2.5-0.5b-f32.gguf",
+      "bytes": 1982079584,
+      "sha256": "0ef8efc8ebb62727c50fe313770db39bb3bf2abb572fbac2d691b91c580a3d9c",
+      "command": [
+        ".\\.venv-convert\\Scripts\\python.exe",
+        "bin/llama-src-b13304/llama.cpp-b13304/convert_hf_to_gguf.py",
+        "models/qwen2.5-0.5b-instruct-hf",
+        "--outtype",
+        "f32",
+        "--outfile",
+        "models\\gguf\\qwen2.5-0.5b-f32.gguf"
+      ]
+    },
+    {
+      "precision": "q8_0",
+      "path": "models\\gguf\\qwen2.5-0.5b-q8_0.gguf",
+      "bytes": 531068512,
+      "sha256": "b38bf11e4bd87407f9855180cc57938d2daa2587570b48d5d0d074fb9322588e",
+      "command": [
+        "bin/llama-b13304/llama-quantize.exe",
+        "models\\gguf\\qwen2.5-0.5b-f32.gguf",
+        "models\\gguf\\qwen2.5-0.5b-q8_0.gguf",
+        "Q8_0"
+      ]
+    },
+    {
+      "precision": "q4_k_m",
+      "path": "models\\gguf\\qwen2.5-0.5b-q4_k_m.gguf",
+      "bytes": 397808224,
+      "sha256": "2b4707afbb2b8e2c94d89258fe69fe6a962beef658da223cb4f22bcc21f3c232",
+      "command": [
+        "bin/llama-b13304/llama-quantize.exe",
+        "models\\gguf\\qwen2.5-0.5b-f32.gguf",
+        "models\\gguf\\qwen2.5-0.5b-q4_k_m.gguf",
+        "Q4_K_M"
+      ]
+    }
+  ]
+}
