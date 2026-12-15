@@ -3,7 +3,7 @@
 | 일정 | 작업 | 완료 조건 | 상태 | 다음 작업 | 막힌 이유 | 증거 경로 |
 |---|---|---|---|---|---|---|
 | D1 | 요구사항·문서 정리, 환경과 코어 구성 점검, 실행 기록 도구 준비, 기준선 예비 실행 | 원본 리비전, 실행 도구, CPU 실행 로그 확보 | 진행 중 | 실행 기록 도구 준비 및 환경 확인 | | `scripts/schema.py`, `tests/test_schema.py`, `config/experiment.json` |
-| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개, U4 합성 문항, U5a 더미, U5b Q8_0 예비 로그, U5c 더미 순환 및 U6 샘플 채점 검증 완료 | 문항 초안과 독립 풀이 분리, 별도 예비 문항으로 8토큰 출력 확인 | 실제 문항·본 실험 스레드 수 미확정 | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt`, `tests/test_questions.py`, `tests/test_benchmark.py`, `tests/test_series.py`, `tests/test_evaluate.py` |
+| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개 검증, 원본 리비전과 8스레드 확정, U4~U6 구현 검증 완료 | 문항 초안과 독립 풀이 분리, 별도 예비 문항으로 8토큰 출력 확인 | 실제 문항 미확정 | `results/processed/convert_manifest.json`, `results/processed/thread_sweep_ceaeda36.json`, `config/experiment.json` |
 | D3 | 정밀도별 성능 실험 A | 조건별 유효 5회 확보, 누락·중복 검사 통과 | | | | |
 | D4 | 정확도 B와 KV 실험 C·D | 문항별 판정 90건과 길이별 로그 확보 | U6 샘플·U7 더미 검증 완료, 본 실험 미실시 | 실제 조건 확정 후 별도 승인으로 검증 | 실측 로그 미확보 | `tests/test_evaluate.py`, `tests/test_kv_cache.py` |
 | D5 | 집계·그래프, 사용자 가설 작성 후 AI 반박, 독립 검산, 2-1~2-4 초안 | 수치 출처 확인, 가설 기록, 필수 문항과 AI 오류 사례 점검 | | | | |
@@ -28,6 +28,13 @@
 | 2026-12-15 | U6에서 답안 전체가 사전 지정 형식과 일치할 때만 추출 | 첫 문자 추출 | 복수 답·설명·무응답을 형식 오류로 구분 | `config/experiment.json`, `scripts/evaluate.py`, `scripts/benchmark.py`, `tests/test_evaluate.py` 변경. 샘플 CSV 90행, 전체 테스트 201개 통과 | 실모델 출력 형식은 미검증 |
 | 2026-12-15 | U7에서 C는 실효 할당 칸 수, D는 마지막 n_past로 이론값 계산 | 요청 길이 대입 | 정렬과 마지막 미반영 토큰을 구분 | `scripts/kv_cache.py`, `tests/test_kv_cache.py` 추가. 더미 8조건과 손계산 검증, 전체 229개 통과 | 실제 C·D 미실시 |
 | 2026-12-15 | U9는 Python에서 계획을 만들고 PowerShell에서 프로젝트 가상환경으로 호출 | 진입점별 구현 | PRD 4.10의 공통 실행 순서 유지 | 두 진입점에서 각각 8단계·전체·가산 포함 미리보기 검증. 전체 테스트 244개 통과 | 본 실험과 새 폴더 재현은 미실시 |
+| 2026-12-15 | 본 실험 `v1-main`에서 prefill·decode 공통 8스레드, 원본 `7ae557604adf67be50417f59c2c2f167def9a775` 고정 | 4스레드 | Q8_0 예비 탐색과 사용자 확정 | `config/experiment.json`, `tests/test_schema.py` 갱신. HF 로컬 메타데이터 10건과 원본 해시 일치. 공유 임베딩을 포함한 safetensors 290개 텐서의 원소 합 494,032,768 | `v0-draft` 예비 자료는 집계 제외 |
+
+## Q8_0 스레드 예비 탐색
+
+- U9 커밋 `5702214`에서 1·2·4·8스레드를 조건별 4회 측정했다. 각 조건은 각 실행 순서에 한 번씩 배치하고 실행 간 3초 대기했다. 매회 전원 연결을 확인했다. 16회 모두 CPU 전용, 입력 256토큰, 생성 128토큰, decode 127회이며 본 집계에서 제외한다.
+- 8스레드의 decode 평균은 98.28 token/s, 표본표준편차는 1.93 token/s다. 4스레드는 79.51 ± 0.26 token/s였다. 8스레드 최저 96.74가 4스레드 최고 79.78보다 높아 세 정밀도의 prefill과 decode에 공통으로 8스레드를 권장한다. Q8_0 기준의 예비 비교로 다른 정밀도의 최적값은 미확인이다.
+- 실행 ID와 집계는 `results/processed/thread_sweep_ceaeda36.json`에 보존했다. 사용자 승인 후 `config/experiment.json`에 8스레드를 반영했다.
 
 ## U9 통합 실행
 

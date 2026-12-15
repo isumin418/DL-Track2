@@ -104,11 +104,12 @@ def test_invalid_values(name, row):
         validate_row(name, row)
 
 
-def test_draft_config():
+def test_main_config():
     path = Path(__file__).resolve().parents[1] / "config" / "experiment.json"
     config = json.loads(path.read_text(encoding="utf-8"))
     assert config["precisions"] == list(PRECISIONS)
     assert config["cpu_only"] is True
-    for key in ("model_revision", "threads"):
-        assert config[key] is None
-        assert config["_comment"][key] == "예비 실행 후 확정"
+    assert config["threads"] == 8
+    assert config["model_revision"] == "7ae557604adf67be50417f59c2c2f167def9a775"
+    assert config["unique_parameters"] == 494032768
+    assert config["experiment_version"] == "v1-main"
