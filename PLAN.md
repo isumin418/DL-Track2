@@ -8,7 +8,7 @@
 | D4 | 정확도 B와 KV 실험 C·D | 문항별 판정 90건과 길이별 로그 확보 | U6 샘플·U7 더미 검증 완료, 본 실험 미실시 | 실제 조건 확정 후 별도 승인으로 검증 | 실측 로그 미확보 | `tests/test_evaluate.py`, `tests/test_kv_cache.py` |
 | D5 | 집계·그래프, 사용자 가설 작성 후 AI 반박, 독립 검산, 2-1~2-4 초안 | 수치 출처 확인, 가설 기록, 필수 문항과 AI 오류 사례 점검 | | | | |
 | D6 | 선택 실험 E 또는 필수 문항 보완, 1차 채점 검토 | 가산 결과와 분석 확보 또는 생략 이유 기록 | | | | |
-| D7 | verify-submission Skill 적용, 새 폴더 재현, 모의 면접, 제출용 AI 기록 정리 | 필수 검사 통과, PDF·ZIP 확인, 취약 개념 재시험 | | | | |
+| D7 | verify-submission Skill 적용, 새 폴더 재현, 모의 면접, 제출용 AI 기록 정리 | 필수 검사 통과, PDF·ZIP 확인, 취약 개념 재시험 | U9 실행 계획 검증 완료, 실제 재현 미실시 | U8 연결 후 별도 재현 | 분석기·문항·스레드 미확정 | `run_all.py`, `run_all.ps1`, `tests/test_run_all.py` |
 
 ## 결정 기록
 
@@ -27,6 +27,14 @@
 | 2026-12-15 | U5c에서 정밀도별 사전 워밍업 1회 후 회차마다 시작 순서를 한 칸씩 순환 | 고정 순서 | PRD 5.1의 워밍업 제외와 순서 순환 | `scripts/benchmark.py`, `scripts/pilot.py`, `tests/test_series.py` 변경. 임시 더미 18회 중 CSV 15행, 9개 검사 통과. 전체 157개 통과 | 본 실험 미실시 |
 | 2026-12-15 | U6에서 답안 전체가 사전 지정 형식과 일치할 때만 추출 | 첫 문자 추출 | 복수 답·설명·무응답을 형식 오류로 구분 | `config/experiment.json`, `scripts/evaluate.py`, `scripts/benchmark.py`, `tests/test_evaluate.py` 변경. 샘플 CSV 90행, 전체 테스트 201개 통과 | 실모델 출력 형식은 미검증 |
 | 2026-12-15 | U7에서 C는 실효 할당 칸 수, D는 마지막 n_past로 이론값 계산 | 요청 길이 대입 | 정렬과 마지막 미반영 토큰을 구분 | `scripts/kv_cache.py`, `tests/test_kv_cache.py` 추가. 더미 8조건과 손계산 검증, 전체 229개 통과 | 실제 C·D 미실시 |
+| 2026-12-15 | U9는 Python에서 계획을 만들고 PowerShell에서 프로젝트 가상환경으로 호출 | 진입점별 구현 | PRD 4.10의 공통 실행 순서 유지 | 두 진입점에서 각각 8단계·전체·가산 포함 미리보기 검증. 전체 테스트 244개 통과 | 본 실험과 새 폴더 재현은 미실시 |
+
+## U9 통합 실행
+
+- `.\.venv\Scripts\python.exe -B -m scripts.run_logged -- .\.venv\Scripts\python.exe -B run_all.py --dry-run` 또는 `.\run_all.ps1 --dry-run`으로 계획을 확인한다. 미리보기의 종료 코드 0은 계획 생성 성공을 뜻한다. 준비되지 않은 항목은 `NOT READY`로 표시하고 실제 실행은 시작 전에 중단한다.
+- `--stage`는 setup, convert, threads, benchmark, evaluate, kv, analyze, validate 중 하나를 선택한다. 기존 변환 매니페스트가 있으면 실제 convert 단계는 GGUF 크기·해시를 검증한다. 스레드 탐색은 Q8_0 1·2·4·8개이며 설정을 자동 수정하지 않는다.
+- 전체 실행은 `results/processed/run-<UUID>/`에 설정 사본과 계획을 보존한다. 단독 analyze·validate의 `--input-dir`에는 동일 버전의 실험 결과 경로를 지정한다. U8은 `--input-dir` 및 `--output-dir`, 선택 U11은 `--output` 연결을 예정한다. `--with-sd`는 전체 실행에만 추가한다.
+- 샌드박스 PowerShell 권한 오류는 `results/failures/004/`에 보존했다. 실행 정책 변경 없이 승인된 환경에서 재검증했다.
 
 ## U7 KV 이론과 더미 검증
 
