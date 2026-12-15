@@ -5,7 +5,7 @@
 | D1 | 요구사항·문서 정리, 환경과 코어 구성 점검, 실행 기록 도구 준비, 기준선 예비 실행 | 원본 리비전, 실행 도구, CPU 실행 로그 확보 | 진행 중 | 실행 기록 도구 준비 및 환경 확인 | | `scripts/schema.py`, `tests/test_schema.py`, `config/experiment.json` |
 | D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개, U4 합성 문항, U5a 더미, U5b Q8_0 예비 로그, U5c 더미 순환 및 U6 샘플 채점 검증 완료 | 문항 초안과 독립 풀이 분리, 별도 예비 문항으로 8토큰 출력 확인 | 실제 문항·본 실험 스레드 수 미확정 | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt`, `tests/test_questions.py`, `tests/test_benchmark.py`, `tests/test_series.py`, `tests/test_evaluate.py` |
 | D3 | 정밀도별 성능 실험 A | 조건별 유효 5회 확보, 누락·중복 검사 통과 | | | | |
-| D4 | 정확도 B와 KV 실험 C·D | 문항별 판정 90건과 길이별 로그 확보 | | | | |
+| D4 | 정확도 B와 KV 실험 C·D | 문항별 판정 90건과 길이별 로그 확보 | U6 샘플·U7 더미 검증 완료, 본 실험 미실시 | 실제 조건 확정 후 별도 승인으로 검증 | 실측 로그 미확보 | `tests/test_evaluate.py`, `tests/test_kv_cache.py` |
 | D5 | 집계·그래프, 사용자 가설 작성 후 AI 반박, 독립 검산, 2-1~2-4 초안 | 수치 출처 확인, 가설 기록, 필수 문항과 AI 오류 사례 점검 | | | | |
 | D6 | 선택 실험 E 또는 필수 문항 보완, 1차 채점 검토 | 가산 결과와 분석 확보 또는 생략 이유 기록 | | | | |
 | D7 | verify-submission Skill 적용, 새 폴더 재현, 모의 면접, 제출용 AI 기록 정리 | 필수 검사 통과, PDF·ZIP 확인, 취약 개념 재시험 | | | | |
@@ -26,6 +26,14 @@
 | 2026-12-15 | U5b에서 b13304 단일 completion의 생성 수와 decode 평가 횟수 분리 | 요청 길이 대입 | 실제 sampler 누계에 입력도 포함 | 생성 수는 누계에서 입력을 뺀 후 decode 횟수와 교차 확인. 근거가 불충분하면 미확인 | 본 집계 제외 |
 | 2026-12-15 | U5c에서 정밀도별 사전 워밍업 1회 후 회차마다 시작 순서를 한 칸씩 순환 | 고정 순서 | PRD 5.1의 워밍업 제외와 순서 순환 | `scripts/benchmark.py`, `scripts/pilot.py`, `tests/test_series.py` 변경. 임시 더미 18회 중 CSV 15행, 9개 검사 통과. 전체 157개 통과 | 본 실험 미실시 |
 | 2026-12-15 | U6에서 답안 전체가 사전 지정 형식과 일치할 때만 추출 | 첫 문자 추출 | 복수 답·설명·무응답을 형식 오류로 구분 | `config/experiment.json`, `scripts/evaluate.py`, `scripts/benchmark.py`, `tests/test_evaluate.py` 변경. 샘플 CSV 90행, 전체 테스트 201개 통과 | 실모델 출력 형식은 미검증 |
+| 2026-12-15 | U7에서 C는 실효 할당 칸 수, D는 마지막 n_past로 이론값 계산 | 요청 길이 대입 | 정렬과 마지막 미반영 토큰을 구분 | `scripts/kv_cache.py`, `tests/test_kv_cache.py` 추가. 더미 8조건과 손계산 검증, 전체 229개 통과 | 실제 C·D 미실시 |
+
+## U7 KV 이론과 더미 검증
+
+- 원본 `models/qwen2.5-0.5b-instruct-hf/config.json`에서 24층, KV head 2개, head 차원 896 ÷ 14 = 64를 확인했다. 실험 설정의 KV f16으로 계산하면 토큰당 2 × 24 × 2 × 64 × 2 = 12,288 B = 12 KiB다. 128·512·1,024·2,048토큰의 이론값은 1.5·6·12·24 MiB다.
+- `scripts.kv_cache`는 기본적으로 계획만 출력한다. Q8_0, 단일 시퀀스, 배치·마이크로배치 1, CPU 전용이다. C는 16토큰 입력과 16토큰 생성으로 고정한다. 예약량 관측은 CPU KV 버퍼의 반올림된 MiB 로그를 바이트로 환산한다.
+- D는 컨텍스트 2,048에서 동일 입력의 생성 경로를 길이별로 다시 실행하고 출력 접두부를 대조한다. 마지막 미반영 토큰을 고려해 목표보다 한 토큰 더 요청하되 입력과 생성의 합은 2,048로 제한한다. 목표 미달은 그대로 기록한다. 사용 바이트 직접 관측이 없으면 CSV 관측값을 비워 둔다.
+- `results/processed/<batch_id>/kv_cache.csv`와 `results/raw/<run_id>/observation.json`을 연결한다. 후자는 목표 길이, 실제 길이, 프로세스 피크와 관측 방식을 구분한다. 더미의 128 요청→256칸 및 2,048 목표→2,047 저장은 검증 사례다. 실측 로그와 호환성은 미확인이다.
 
 ## U6 샘플 응답 검증
 
