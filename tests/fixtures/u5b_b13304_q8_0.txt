@@ -1,0 +1,11 @@
+0.00.233.424 I llama_completion: llama backend init
+0.00.562.963 I generate: n_ctx = 2048, n_batch = 2048, n_predict = 128, n_keep = 0
+0.02.856.011 I common_perf_print:    sampling time =      57.85 ms
+0.02.856.013 I common_perf_print:    samplers time =      42.19 ms /   384 tokens
+0.02.856.014 I common_perf_print:        load time =     283.67 ms
+0.02.856.016 I common_perf_print: prompt eval time =     620.69 ms /   256 tokens (    2.42 ms per token,   412.44 tokens per second)
+0.02.856.017 I common_perf_print:        eval time =    1609.04 ms /   127 runs   (   12.67 ms per token,    78.93 tokens per second)
+0.02.856.018 I common_perf_print:       total time =    2293.72 ms /   383 tokens
+0.02.856.019 I common_perf_print: unaccounted time =       6.14 ms /   0.3 %      (total - sampling - prompt eval - eval) / (total)
+0.02.856.020 I common_perf_print:    graphs reused =        126
+0.02.856.021 I common_perf_print:   graph reallocs =          0    /     0        (same size) / (changed size)

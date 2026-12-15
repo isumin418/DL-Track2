@@ -3,7 +3,7 @@
 | 일정 | 작업 | 완료 조건 | 상태 | 다음 작업 | 막힌 이유 | 증거 경로 |
 |---|---|---|---|---|---|---|
 | D1 | 요구사항·문서 정리, 환경과 코어 구성 점검, 실행 기록 도구 준비, 기준선 예비 실행 | 원본 리비전, 실행 도구, CPU 실행 로그 확보 | 진행 중 | 실행 기록 도구 준비 및 환경 확인 | | `scripts/schema.py`, `tests/test_schema.py`, `config/experiment.json` |
-| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개 검증, U4 합성 문항 및 U5a 더미 메모리 검사 통과 | 문항 초안·독립 풀이 분리, 승인 후 예비 실행 | 실제 문항 미확정, U5b용 실측 로그 미확보 | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt`, `tests/test_questions.py`, `tests/test_benchmark.py` |
+| D2 | 모델 변환, 문항 제작·교차 검증, 출력 형식과 스레드 예비 시험, benchmark Skill 준비 | 모델 3개 확보, 문항·설정 해시 및 스레드 수 고정 | GGUF 3개 검증, U4 합성 문항 및 U5a 더미 검사 통과, U5b Q8_0 예비 로그 검증 완료 | U5c 반복·순환·CSV 구현, 문항 초안·독립 풀이 분리 | 실제 문항·본 실험 스레드 수 미확정 | `results/processed/convert_manifest.json`, `results/processed/convert_env_freeze.txt`, `tests/test_questions.py`, `tests/test_benchmark.py` |
 | D3 | 정밀도별 성능 실험 A | 조건별 유효 5회 확보, 누락·중복 검사 통과 | | | | |
 | D4 | 정확도 B와 KV 실험 C·D | 문항별 판정 90건과 길이별 로그 확보 | | | | |
 | D5 | 집계·그래프, 사용자 가설 작성 후 AI 반박, 독립 검산, 2-1~2-4 초안 | 수치 출처 확인, 가설 기록, 필수 문항과 AI 오류 사례 점검 | | | | |
@@ -22,6 +22,15 @@
 | 2026-12-15 | U3 실제 변환 후 GGUF 3개 검증, Python 3.13.12 환경 목록 35개 보존 후 사용자 승인으로 `.venv-convert` 삭제 | 환경 유지 | 디스크 공간 확보 | 재변환 시 변환 환경 재구성 필요, 원본과 GGUF 유지 | 추론은 미확인 |
 | 2026-12-15 | U4 원본 JSONL과 모델 입력 분리, 산술 정답을 유리수로 재계산 | 원본 행 전체 전달 | PRD 4.5·4.6·5.4의 정답 노출 방지 | `scripts/schema.py`, `scripts/validate.py`, `tests/test_questions.py` 변경. 예측 열 수 가정 오류(`results/failures/003`) 수정 후 전체 115개 통과 | 최종 문항 확정 전 재검사 |
 | 2026-12-15 | U5a에서 `run_logged`가 전달한 대상 PID의 Windows 최대 작업 집합을 10 ms 간격으로 조회 | RSS 표본 최댓값 | PRD 5.3에 따라 부모·실행기 메모리 제외 | `scripts/benchmark.py`, `scripts/run_logged.py`, `tests/test_benchmark.py` 변경. 전체 126개 통과 | 모델 미실행, U5b는 실제 예비 로그 필요 |
+| 2026-12-15 | U5b 파서 초안에서 sampler 토큰 수와 decode 실행 횟수를 구분 | 요청 길이로 대체 | PRD 5.3의 실제 처리량 유지 | `scripts/benchmark.py`, `tests/test_benchmark.py` 변경. b13304 소스 형식 기반 합성 테스트 포함 142개 통과 | `results/raw/`에 예비 로그 미확인. 기존 stderr.txt와 대조 전까지 U5b 미완료 |
+| 2026-12-15 | U5b에서 b13304 단일 completion의 생성 수와 decode 평가 횟수 분리 | 요청 길이 대입 | 실제 sampler 누계에 입력도 포함 | 생성 수는 누계에서 입력을 뺀 후 decode 횟수와 교차 확인. 근거가 불충분하면 미확인 | 본 집계 제외 |
+
+## U5b Q8_0 예비 실행
+
+- 원본 `results/raw/pilot-u5b-c0e0e8aa95df45788d3b2a39da7bc655/`에서 CPU 전용 4스레드 1회, 종료 코드 0. 모델·실행 파일·프롬프트·설정 해시 4개 일치. 4스레드는 예비 조건이다.
+- 실측은 prefill 256토큰 / 620.69 ms, decode 127회 / 1609.04 ms, Windows 최대 작업 집합 652,886,016 B다. 재계산한 412.44 및 78.93 token/s가 로그와 일치했다. 생성 수는 384 − 256 = 128로 계산했다.
+- `scripts/benchmark.py`와 `tests/test_benchmark.py`에 반영했다. `tests/fixtures/u5b_b13304_q8_0.txt`는 원본 stderr에서 발췌했고 파싱 결과가 원본과 일치했다. 전체 144개 통과.
+- 명령의 seed는 42다. greedy 체인의 로그 값 4294967295는 b13304의 LLAMA_DEFAULT_SEED다. 로딩 중 토큰 128247의 제어 토큰 유형을 덮어쓴다는 경고가 있었다. 출력에 미친 영향은 미확인이다.
 
 ## U5a 더미 프로세스 검증
 

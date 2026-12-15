@@ -1,4 +1,4 @@
-"""Use dummy processes only, with all run_logged artifacts in temporary folders."""
+"""Dummy processes and a saved pilot excerpt only. No model invocation."""
 
 import json
 import os
@@ -125,3 +125,63 @@ def test_missing_executable(tmp_path):
     assert result.returncode == 127
     assert result.pid is None and result.peak_mem_bytes is None
     assert result.error and result.samples == 0
+
+
+# Synthetic b13304 format examples. These are not model measurements.
+SAMPLE = "common_perf_print:    samplers time =       1.20 ms /     5 tokens"
+PROMPT = "common_perf_print: prompt eval time =      16.00 ms /     8 tokens (    2.00 ms per token,   500.00 tokens per second)"
+DECODE = "common_perf_print:        eval time =     100.00 ms /     4 runs   (   25.00 ms per token,    40.00 tokens per second)"
+LOG = "\r\n".join([
+    "common_perf_print:        load time =      32.00 ms", SAMPLE, PROMPT, DECODE,
+    "common_perf_print:       total time =     148.00 ms /    12 tokens",
+])
+
+
+def test_log_only_no_child(tmp_path, capsys, monkeypatch):
+    path = tmp_path / "stderr.txt"
+    path.write_bytes(LOG.encode())
+    monkeypatch.setattr(bench, "run_process", lambda *a, **k: pytest.fail("child launched"))
+    assert bench.main(["--parse-log", str(path)]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "input_tokens": 8, "decode_runs": 4, "sampled_tokens": 5,
+        "gen_tokens": None,
+        "prefill_s": 0.016, "decode_s": 0.1, "prefill_tps": 500.0, "decode_tps": 40.0,
+    }
+    assert path.read_bytes() == LOG.encode()
+
+
+def test_no_inferred_generation_count():
+    log = (PROMPT + "\n" + DECODE).replace("common_perf_print", "llama_perf_context_print")
+    result = bench.parse_timings(log)
+    assert result.sampled_tokens is None and result.decode_runs == 4
+
+
+@pytest.mark.parametrize("text", [
+    "", PROMPT, DECODE, LOG + "\n" + LOG, LOG.replace("4 runs", "4 tokens"),
+    LOG.replace("16.00 ms", "0.00 ms"), LOG.replace("40.00 tokens", "nan tokens"),
+    LOG.replace("4 runs", "0 runs"), LOG.replace("100.00 ms", "-100.00 ms"),
+    LOG.replace("common_perf_print:", ""), LOG.replace("5 tokens", "5 runs"),
+])
+def test_malformed_or_ambiguous_timings(text):
+    with pytest.raises(ValueError):
+        bench.parse_timings(text)
+
+
+# Extracted from pilot-u5b-c0e0e8aa95df45788d3b2a39da7bc655/stderr.txt.
+PILOT = Path(__file__).parent / "fixtures" / "u5b_b13304_q8_0.txt"
+
+
+def test_real_completion_timings():
+    t = bench.parse_timings(PILOT.read_text(encoding="utf-8"))
+    assert (t.input_tokens, t.sampled_tokens, t.gen_tokens, t.decode_runs) == (256, 384, 128, 127)
+    assert (t.prefill_s, t.decode_s) == (0.62069, 1.60904)
+    assert (t.prefill_tps, t.decode_tps) == (412.44, 78.93)
+    assert round(t.input_tokens / t.prefill_s, 2) == t.prefill_tps
+    assert round(t.decode_runs / t.decode_s, 2) == t.decode_tps
+
+
+def test_requested_length_cannot_override_observations():
+    log = PILOT.read_text(encoding="utf-8")
+    assert bench.parse_timings(log.replace("n_predict = 128", "n_predict = 256")).gen_tokens == 128
+    assert bench.parse_timings(log.replace("384 tokens", "383 tokens")).gen_tokens is None
+    assert bench.parse_timings(log.replace("llama_completion:", "other:")).gen_tokens is None
