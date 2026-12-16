@@ -1,0 +1,9 @@
+run_id,experiment_version,requested_ctx,effective_ctx,actual_len,theory_bytes,observed_bytes,observe_method
+kv-620eb25ef6464b22aeae10c9fee48a1b-C-128,v1-main,128,256,31,3145728,3145728,cpu_kv_buffer_rounded_mib
+kv-620eb25ef6464b22aeae10c9fee48a1b-C-512,v1-main,512,512,31,6291456,6291456,cpu_kv_buffer_rounded_mib
+kv-620eb25ef6464b22aeae10c9fee48a1b-C-1024,v1-main,1024,1024,31,12582912,12582912,cpu_kv_buffer_rounded_mib
+kv-620eb25ef6464b22aeae10c9fee48a1b-C-2048,v1-main,2048,2048,31,25165824,25165824,cpu_kv_buffer_rounded_mib
+kv-620eb25ef6464b22aeae10c9fee48a1b-D-128,v1-main,2048,2048,128,1572864,,usage_unavailable
+kv-620eb25ef6464b22aeae10c9fee48a1b-D-512,v1-main,2048,2048,512,6291456,,usage_unavailable
+kv-620eb25ef6464b22aeae10c9fee48a1b-D-1024,v1-main,2048,2048,1024,12582912,,usage_unavailable
+kv-620eb25ef6464b22aeae10c9fee48a1b-D-2048,v1-main,2048,2048,2047,25153536,,usage_unavailable

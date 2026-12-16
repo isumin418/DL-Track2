@@ -1,0 +1,14 @@
+{
+  "start": {
+    "percent": 87,
+    "secsleft": -2,
+    "power_plugged": true
+  },
+  "cpu_before_pct": 6.9,
+  "end": {
+    "percent": 86,
+    "secsleft": -2,
+    "power_plugged": true
+  },
+  "thread_sweep": "thread_sweep_ceaeda36.json"
+}

@@ -1,0 +1,9 @@
+{
+  "python": "3.13.12 | packaged by Anaconda, Inc. | (main, Feb 24 2026, 16:05:56) [MSC v.1942 64 bit (AMD64)]",
+  "executable": "C:\\work\\DL-Track2\\.venv\\Scripts\\python.exe",
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+  "logical_cpus": 8,
+  "free_bytes": 2984542208,
+  "git_commit": "81b3ebff350233ddf9d620340e748441d5d8721b"
+}

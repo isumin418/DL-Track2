@@ -1,0 +1,39 @@
+
+=================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_convert.py ____________________
+tests\test_convert.py:11: in <module>
+    from scripts import convert, schema
+scripts\convert.py:12: in <module>
+    from . import run_logged, schema
+scripts\schema.py:23: in <module>
+    QUESTION_ID, _, _, _, CORRECT_ANSWER, _, _ = PRED_COLUMNS
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: too many values to unpack (expected 7)
+__________________ ERROR collecting tests/test_questions.py ___________________
+tests\test_questions.py:7: in <module>
+    from scripts import schema as s
+scripts\schema.py:23: in <module>
+    QUESTION_ID, _, _, _, CORRECT_ANSWER, _, _ = PRED_COLUMNS
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: too many values to unpack (expected 7)
+____________________ ERROR collecting tests/test_schema.py ____________________
+tests\test_schema.py:8: in <module>
+    from scripts.schema import (
+scripts\schema.py:23: in <module>
+    QUESTION_ID, _, _, _, CORRECT_ANSWER, _, _ = PRED_COLUMNS
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: too many values to unpack (expected 7)
+___________________ ERROR collecting tests/test_validate.py ___________________
+tests\test_validate.py:13: in <module>
+    from scripts import schema, validate as v
+scripts\schema.py:23: in <module>
+    QUESTION_ID, _, _, _, CORRECT_ANSWER, _, _ = PRED_COLUMNS
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: too many values to unpack (expected 7)
+=========================== short test summary info ===========================
+ERROR tests/test_convert.py - ValueError: too many values to unpack (expected 7)
+ERROR tests/test_questions.py - ValueError: too many values to unpack (expect...
+ERROR tests/test_schema.py - ValueError: too many values to unpack (expected 7)
+ERROR tests/test_validate.py - ValueError: too many values to unpack (expecte...
+!!!!!!!!!!!!!!!!!!! Interrupted: 4 errors during collection !!!!!!!!!!!!!!!!!!!
+4 errors in 0.33s

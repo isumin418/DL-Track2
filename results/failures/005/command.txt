@@ -1,0 +1,13 @@
+{
+  "command": [
+    ".\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-c",
+    "from pathlib import Path as P; r=lambda f:P(f).read_text(encoding='utf8'); a=r('scripts/evaluate.py');print(a[a.index('def summarize'):][:1450]);print(*[s for f in ['benchmark','evaluate','kv_cache','run_all','schema','validate'] for s in r('scripts/'+f+'.py').splitlines() if any(x in s for x in ('run.json','sha256','EXTRACTED,','POINTS =','MIB','MB =','observation.json','input-dir','include_in_aggregate','outcome.json','class Layout','def validate_perf','def validate_row','class Result','method =','def bytes_for'))],sep=chr(10))"
+  ],
+  "cwd": "C:\\work\\DL-Track2",
+  "label": "",
+  "timeout": null
+}

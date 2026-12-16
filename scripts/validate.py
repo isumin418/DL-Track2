@@ -1,4 +1,4 @@
-"""Read-only checks for performance CSVs and SHA-256 manifests."""
+"""Read-only checks for experiment inputs, measurements and submission files."""
 
 import argparse
 import ast
@@ -11,6 +11,10 @@ import json
 import math
 import operator
 import re
+import stat
+import sys
+import zipfile
+import zlib
 from pathlib import Path
 
 from . import schema
@@ -333,6 +337,172 @@ def validate_questions(path, inputs=None):
     return results
 
 
+# PRD 9.1 distinguishes the submission tree from the development checkout.
+REQUIRED = {
+    "README.md", "requirements.txt", "run_all.py", "run_all.ps1", "report.pdf",
+    "ai_log.md", "config/experiment.json", "data/questions.jsonl",
+    *("scripts/" + x + ".py" for x in ("schema", "validate", "benchmark", "pilot",
+                                      "convert", "run_logged", "evaluate", "kv_cache", "analyze")),
+    *("results/" + x for x in ("measurements.csv", "predictions.csv", "kv_cache.csv",
+                               "table.md", "environment.json")),
+}
+EXCLUDED_PATHS = {".agents", ".git", ".venv", ".venv-convert", "failures", "__pycache__",
+                  ".cache", ".pytest_cache", "agents.md", "skill.md", "assignment.pdf",
+                  ".env", "id_rsa", "id_ed25519", "models"}
+SECRET = re.compile(rb"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|(?:hf_|sk-)[a-zA-Z0-9_-]{20,}"
+                    rb"|(?:api_key|password|access_token)\s*['\"]?\s*[:=]\s*['\"]?[^\s'\"]{8,}", re.I)
+
+
+def _check(name, errors, ok):
+    return Result(name, "FAIL" if errors else "PASS", " | ".join(errors) if errors else ok)
+
+
+def _tree(folder, with_sd):
+    if not folder.is_dir() or folder.is_symlink():
+        raise ValueError(f"missing folder: {folder}")
+    required = REQUIRED.copy()
+    if with_sd:
+        required.update(("results/sd_times.csv", "scripts/sd_benchmark.py"))
+    files, errors = {}, []
+    for path in folder.rglob("*"):
+        rel = path.relative_to(folder).as_posix()
+        parts = rel.casefold().split("/")
+        if (path.is_symlink() or getattr(path.lstat(), "st_file_attributes", 0)
+                & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            errors.append(f"link: {rel}")
+            continue
+        if (EXCLUDED_PATHS.intersection(parts) or path.suffix.lower() in
+                {".gguf", ".safetensors", ".pt", ".pth", ".ckpt", ".pem", ".key", ".pyc"}
+                or path.name.startswith(".env.") or path.name.startswith("pytorch_model")):
+            errors.append(f"excluded: {rel}")
+            continue
+        if not path.is_file():
+            continue
+        files[rel] = path
+        if rel in required and not path.stat().st_size:
+            errors.append(f"empty: {rel}")
+        if path.suffix.lower() in {".txt", ".md", ".json", ".jsonl", ".csv", ".py", ".ps1", ".log"}:
+            with path.open("rb") as stream:
+                if any(SECRET.search(line) for line in stream):
+                    errors.append(f"possible secret: {rel}")
+    errors.extend(f"missing: {name}" for name in sorted(required - files.keys()))
+    return files, _check("제출 폴더", errors, f"{len(files)} files")
+
+
+def _archive(path, files):
+    errors, seen, matched = [], set(), set()
+    if not re.fullmatch(r"\d+_[^_]+_트랙2\.zip", path.name):
+        errors.append("학번_이름_트랙2.zip")
+    try:
+        with zipfile.ZipFile(path) as archive:
+            for info in archive.infolist():
+                name = info.filename
+                parts = name.rstrip("/").split("/")
+                if (parts[0] != path.stem or any(x in ("", ".", "..") or x.endswith((" ", "."))
+                        for x in parts) or "\\" in name or ":" in name or name.casefold() in seen
+                        or stat.S_ISLNK(info.external_attr >> 16) or info.flag_bits & 1):
+                    errors.append(f"invalid entry: {name}")
+                    continue
+                seen.add(name.casefold())
+                if info.is_dir():
+                    if len(parts) > 1 and not any(k.startswith("/".join(parts[1:]) + "/") for k in files):
+                        errors.append(f"unexpected directory: {name}")
+                    continue
+                rel = "/".join(parts[1:])
+                if rel not in files or info.file_size != files[rel].stat().st_size:
+                    errors.append(f"unexpected or wrong size: {name}")
+                    continue
+                with archive.open(info) as src:
+                    if hashlib.file_digest(src, "sha256").hexdigest() != _sha256(files[rel]):
+                        errors.append(f"content mismatch: {name}")
+                matched.add(rel)
+    except (zipfile.BadZipFile, RuntimeError, EOFError, OSError, ValueError, zlib.error) as exc:
+        errors.append(str(exc))
+    errors.extend(f"missing: {k}" for k in sorted(files.keys() - matched))
+    return _check("ZIP", errors, f"{len(matched)} files verified")
+
+
+def _pdf_text(path):
+    from contextlib import redirect_stdout
+    from io import StringIO
+    import shutil
+    from . import run_logged
+    tool = shutil.which("pdftotext")
+    if not tool and sys.platform == "win32":
+        tool = Path("C:/Program Files/Git/mingw64/bin/pdftotext.exe")
+    if not tool or not Path(tool).is_file():
+        return None
+    output = StringIO()
+    with redirect_stdout(output):
+        code = run_logged.main(["--", str(tool), "-layout", "-enc", "UTF-8", str(path.resolve()), "-"])
+    if code:
+        raise ValueError(f"pdftotext exit {code}")
+    return output.getvalue()
+
+
+def _report(files, summary):
+    pdf = files["report.pdf"]
+    with pdf.open("rb") as stream:
+        if stream.read(5) != b"%PDF-":
+            raise ValueError("Invalid PDF header")
+    text = _pdf_text(pdf)
+    if text is None or not text.count("\f"):
+        yield Result("PDF", "MANUAL", "pdftotext 또는 페이지 경계 없음. 쪽수·표 확인 필요")
+    else:
+        pages = text.count("\f")
+        yield Result("PDF", "PASS" if pages <= 4 else "FAIL", f"{pages}쪽")
+    if not summary:
+        yield Result("측정표", "MANUAL", "같은 실행의 --summary 필요")
+        return
+    from . import analyze
+    data = analyze.read_json(summary)
+    rows = data["summary"]
+    if (data["config"] != analyze.read_json(files["config/experiment.json"])
+            or [r[PRECISION] for r in rows] != list(schema.PRECISIONS)
+            or any(r[VERSION] != data["config"][VERSION] for r in rows)):
+        raise ValueError("summary configuration mismatch")
+    for name in analyze.FILES.values():
+        recorded = [digest for path, digest in data["sha256"].items()
+                    if Path(path.replace(chr(92), "/")).name == name]
+        if recorded != [_sha256(files["results/" + name])]:
+            raise ValueError(f"{name}: summary input hash mismatch")
+    expected = analyze.table(data)
+    actual = files["results/table.md"].read_text(encoding="utf-8-sig")
+    yield _check("측정표", [] if actual.strip() == expected.strip() else ["summary.json 불일치"],
+                 "U8 table.md 일치")
+    for row in rows:
+        p = row[PRECISION].upper()
+        lines = [s for s in (text or "").splitlines() if re.search(rf"\b{p}\b", s, re.I)]
+        # The report may wrap rows or change notation. Compare only unambiguous rows.
+        values = [re.findall(r"-?\d+(?:\.\d+)?", re.split(rf"\b{p}\b", s, flags=re.I)[1]
+                             .replace(",", "")) for s in lines if "±" in s and "%" in s]
+        if len(values) != 1 or len(values[0]) < 7:
+            yield Result(f"PDF {p}", "MANUAL", "한 줄 표 추출 불가")
+            continue
+        keys = ("file_MB", "peak_max_MB", DECODE_TPS + "_mean", DECODE_TPS + "_sd",
+                "correct", "total", "accuracy_pct")
+        errors = [key for key, value in zip(keys, values[0]) if float(value) != round(row[key], 2)]
+        yield _check(f"PDF {p}", errors, "크기·메모리·생성 속도·정확도 일치")
+
+
+def validate_submission(folder, archive=None, summary=None, with_sd=False):
+    results = []
+    try:
+        files, check = _tree(Path(folder), with_sd)
+        results.append(check)
+        if check.status == "PASS":
+            results.extend(_report(files, summary))
+        if archive:
+            results.append(_archive(Path(archive), files))
+        else:
+            results.append(Result("ZIP", "MANUAL", "압축 후 --zip 지정"))
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        results.append(Result("제출 검사", "FAIL", str(exc)))
+    results.append(Result("직접 검토", "MANUAL",
+                          "재현, 문항별 설명, AI 사례 2건과 수정 근거, 한글·그림, 개인정보 확인"))
+    return results
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
@@ -343,8 +513,15 @@ def main(argv=None):
     questions = commands.add_parser("questions")
     questions.add_argument("--jsonl", required=True)
     questions.add_argument("--inputs", help="정답과 근거를 제외한 입력 JSONL")
+    submission = commands.add_parser("submission")
+    submission.add_argument("--folder", required=True, type=Path)
+    submission.add_argument("--zip", type=Path)
+    submission.add_argument("--summary", type=Path)
+    submission.add_argument("--with-sd", action="store_true")
     args = parser.parse_args(argv)
-    if args.command == "perf":
+    if args.command == "submission":
+        results = validate_submission(args.folder, args.zip, args.summary, args.with_sd)
+    elif args.command == "perf":
         results = validate_perf(args.csv, args.config)
     elif args.command == "questions":
         results = validate_questions(args.jsonl, args.inputs)

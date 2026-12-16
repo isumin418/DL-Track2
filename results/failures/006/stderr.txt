@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<string>", line 42, in <module>
+    os.link(root/f.relative_to(P.cwd()),f)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] 액세스가 거부되었습니다: 'C:\\work\\DL-Track2\\bin\\llama-b13304\\llama-completion.exe' -> 'C:\\work\\DL-Track2\\submission\\tmprej11vru\\2415070_이수민_트랙2\\bin\\llama-b13304\\llama-completion.exe'

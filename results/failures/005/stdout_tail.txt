@@ -1,0 +1,28 @@
+def summarize(rows):
+    """Summarize typed rows, matching only valid choices against the F32 baseline."""
+    baseline = {r[QID]: r[EXTRACTED] for r in rows if r[PRECISION] == schema.PRECISIONS[0]}
+    summary = {}
+    for precision in schema.PRECISIONS:
+        group = [r for r in rows if r[PRECISION] == precision]
+        correct = sum(r[VERDICT] for r in group)
+        matches = sum(not r[FORMAT_ERROR] and r[EXTRACTED] == baseline[r[QID]] for r in group)
+        summary[precision] = {
+            "total": len(group), "correct": correct, "accuracy_pct": 100 * correct / len(group),
+            "format_errors": sum(r[FORMAT_ERROR] for r in group),
+            "baseline_matches": matches, "baseline_match_pct": 100 * matches / len(group),
+        }
+    return summary
+
+
+def _prepare_engine(cfg, manifest_path):
+    if cfg["cpu_only"] is not True or type(cfg["threads"]) is not int or cfg["threads"] <= 0:
+        raise ValueError("CPU 전용 설정과 확정된 스레드 수 필요")
+    manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8-sig"))
+    tag = manifest["llama_cpp_tag"]
+    engine = Path("bin") / f"llama-{tag}" / "llama-completion.exe"
+    entries = {entry[PRECISION]: entry for entry in manifest["files"]}
+    if len(manifest["files"]) != len(entries) or set(entries) != set(schema.PRECISIONS):
+        raise ValueError("변환 manifest 정밀도 불일치")
+    engine_hash = validate.make_manifest([engine])
+    for entry in entries.values():
+        

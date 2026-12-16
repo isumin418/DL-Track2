@@ -1,0 +1,9 @@
+{
+  "../data/questions.jsonl": "f2e2575aad1578a9e5aa593b4106d69268be3cd076b7b7e2306e0d820646d84d",
+  "../config/experiment.json": "4a1a0f52a30cf2c8e19f08b4e5d7ce93768299c3f10c69179662f1adf1b72892",
+  "../results/processed/convert_manifest.json": "284f4eda59996f165dd55ec8c010011b889cb9dd7b401fff16fb7e953e6558a5",
+  "../bin/llama-b13304/llama-completion.exe": "a65fd200eb5a2494424ee60e982ed7d76aceb925098c4e596a4de62d5ea7827a",
+  "../models/gguf/qwen2.5-0.5b-f32.gguf": "0ef8efc8ebb62727c50fe313770db39bb3bf2abb572fbac2d691b91c580a3d9c",
+  "../models/gguf/qwen2.5-0.5b-q8_0.gguf": "b38bf11e4bd87407f9855180cc57938d2daa2587570b48d5d0d074fb9322588e",
+  "../models/gguf/qwen2.5-0.5b-q4_k_m.gguf": "2b4707afbb2b8e2c94d89258fe69fe6a962beef658da223cb4f22bcc21f3c232"
+}

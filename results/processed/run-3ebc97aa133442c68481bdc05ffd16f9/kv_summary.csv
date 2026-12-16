@@ -1,0 +1,9 @@
+run_id,experiment_version,requested_ctx,effective_ctx,actual_len,theory_bytes,observed_bytes,observe_method,experiment,target_len,theory_MiB,observed_MiB,peak_mem_bytes,peak_method,peak_delta_MiB
+kv-620eb25ef6464b22aeae10c9fee48a1b-C-128,v1-main,128,256,31,3145728,3145728,cpu_kv_buffer_rounded_mib,C,,3.0,3.0,611586048,windows_peak_wset,0.0
+kv-620eb25ef6464b22aeae10c9fee48a1b-C-512,v1-main,512,512,31,6291456,6291456,cpu_kv_buffer_rounded_mib,C,,6.0,6.0,615305216,windows_peak_wset,3.546875
+kv-620eb25ef6464b22aeae10c9fee48a1b-C-1024,v1-main,1024,1024,31,12582912,12582912,cpu_kv_buffer_rounded_mib,C,,12.0,12.0,621555712,windows_peak_wset,9.5078125
+kv-620eb25ef6464b22aeae10c9fee48a1b-C-2048,v1-main,2048,2048,31,25165824,25165824,cpu_kv_buffer_rounded_mib,C,,24.0,24.0,634183680,windows_peak_wset,21.55078125
+kv-620eb25ef6464b22aeae10c9fee48a1b-D-128,v1-main,2048,2048,128,1572864,,usage_unavailable,D,128,1.5,,634138624,windows_peak_wset,0.0
+kv-620eb25ef6464b22aeae10c9fee48a1b-D-512,v1-main,2048,2048,512,6291456,,usage_unavailable,D,512,6.0,,634187776,windows_peak_wset,0.046875
+kv-620eb25ef6464b22aeae10c9fee48a1b-D-1024,v1-main,2048,2048,1024,12582912,,usage_unavailable,D,1024,12.0,,634228736,windows_peak_wset,0.0859375
+kv-620eb25ef6464b22aeae10c9fee48a1b-D-2048,v1-main,2048,2048,2047,25153536,,usage_unavailable,D,2048,23.98828125,,634155008,windows_peak_wset,0.015625

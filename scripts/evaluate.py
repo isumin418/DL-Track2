@@ -43,10 +43,13 @@ def build_prompt(question, instruction):
             "<|im_end|>\n<|im_start|>assistant\n")
 
 
-def score_response(raw, correct, table):
+def score_response(raw, correct, table, *, completion=False):
     if not isinstance(raw, str) or correct not in schema.CHOICE_LABELS:
         raise ValueError("응답 문자열과 올바른 정답 문자 필요")
-    extracted = table.get(raw.strip())
+    # b13304 tools/completion/completion.cpp appends this literal on EOG.
+    # Strip it once only for engine stdout, retaining the original CSV field.
+    text = raw.rstrip("\r\n").removesuffix(" [end of text]") if completion else raw
+    extracted = table.get(text.strip())
     return {RAW: raw, EXTRACTED: extracted, ANSWER: correct,
             VERDICT: extracted == correct, FORMAT_ERROR: extracted is None}
 
@@ -174,7 +177,7 @@ def evaluate(questions_path, config_path, output, *, responses=None, manifest=No
             else:
                 run_id, raw = _generate(prompt, precision, config_bytes, cfg, resources, batch)
             row = {RUN: run_id, VERSION: version, QID: question[QID], PRECISION: precision,
-                   **score_response(raw, question[ANSWER], table)}
+                   **score_response(raw, question[ANSWER], table, completion=responses is None)}
             schema.validate_row("pred", row)
             rows.append(row)
 

@@ -205,3 +205,18 @@ def test_independent_calls_with_fake_responder(samples, isolated, monkeypatch, f
     assert prompts[:30] == prompts[30:60] == prompts[60:]
     assert len(set(prompts)) == 30
     assert all("비공개" not in text and "private-id" not in text for text in prompts)
+
+
+@pytest.mark.parametrize("response,expected", [
+    ("\r\nA [end of text]\r\n\r\n\r\n", "A"),
+    ("\nD. 20 [end of text]\n\n\n", None),
+    ("A [end of text] [end of text]", None),
+    ("A [end of text] B", None),
+    ("A[end of text]", None),
+])
+def test_engine_suffix(response, expected):
+    formats = e.answer_table(["{choice}", "{choice}."])
+    row = e.score_response(response, "A", formats, completion=True)
+    assert row[e.RAW] == response and row[e.EXTRACTED] == expected
+    assert row[e.FORMAT_ERROR] is (expected is None)
+    assert e.score_response(response, "A", formats)[e.FORMAT_ERROR]

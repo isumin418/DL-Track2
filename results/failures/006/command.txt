@@ -1,0 +1,13 @@
+{
+  "command": [
+    ".\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-c",
+    "from pathlib import Path as P\nimport csv,json,re,collections\nfrom scripts import validate as v,evaluate as e,schema as s,kv_cache as k\nout=P('results/processed/run-3ebc97aa133442c68481bdc05ffd16f9')\nget=lambda name: (out/name).read_text(encoding='utf8')\nrows=lambda name:list(csv.DictReader((out/name).open(encoding='utf8',newline='')))\npred=rows('predictions.csv')\nperf=rows('measurements.csv')\nkv=rows('kv_cache.csv')\nimport shutil,zipfile\nfolder=P('submission/2415070_이수민_트랙2')\ndest=folder.with_suffix('.zip')\ndef copy(src,name):\n path=folder/name\n path.parent.mkdir(parents=True,exist_ok=True)\n with path.open('xb') as f: f.write(P(src).read_bytes())\ndef dump(obj,name):\n path=folder/name\n path.parent.mkdir(parents=True,exist_ok=True)\n with path.open('x',encoding='utf8') as f: json.dump(obj,f,ensure_ascii=False,indent=2)\nimport tempfile,os,sys\nfrom scripts import run_logged\nfrom contextlib import chdir\nroot=P.cwd()\ndef run(args):\n cmd=[sys.executable,'-B','-X','utf8','-m','scripts.run_logged','--',sys.executable,'-B','-X','utf8',*args.split()]\n status=run_logged.main(['--',*cmd])\n print(args,status,flush=True)\n if status:raise SystemExit(status)\nwith tempfile.TemporaryDirectory(dir=root/'submission') as tmp:\n with zipfile.ZipFile(dest) as z:z.extractall(tmp)\n with chdir(P(tmp)/folder.name):\n    run('-m scripts.validate questions --jsonl data/questions.jsonl')\n    run('-m scripts.validate perf --csv results/measurements.csv --config results/experiment.json')\n    files=[P('data')/k for k in json.loads(P('data/reproduction.sha256.json').read_text(encoding='utf8'))]\n    files.append(P('models/qwen2.5-0.5b-instruct-hf/config.json'))\n    for f in files:\n        if not f.exists():\n            f=f.resolve()\n            assert f.is_relative_to(P.cwd())\n            f.parent.mkdir(parents=True,exist_ok=True)\n            os.link(root/f.relative_to(P.cwd()),f)\n    run('-m scripts.validate hash --manifest data/reproduction.sha256.json')\n    run('-m scripts.analyze --input-dir results --output-dir results/processed/recheck')\n    for name in ['summary.csv','kv_summary.csv','table.md','transitions.csv','figures/speed.svg','figures/kv.svg','figures/process.svg']:\n        print(name,(P('results')/name).read_bytes()==(P('results/processed/recheck')/name).read_bytes())\n    shutil.copyfile('results/reference_conversion.json','results/processed/convert_manifest.json')\n    run('run_all.py --dry-run --wait-s 3')"
+  ],
+  "cwd": "C:\\work\\DL-Track2",
+  "label": "",
+  "timeout": null
+}

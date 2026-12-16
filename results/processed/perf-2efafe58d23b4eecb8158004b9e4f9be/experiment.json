@@ -1,0 +1,20 @@
+{
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "unique_parameters": 494032768,
+  "precisions": ["f32", "q8_0", "q4_k_m"],
+  "seed": 42,
+  "threads": 8,
+  "n_input": 256,
+  "n_gen": 128,
+  "ctx": 2048,
+  "repeats": 5,
+  "kv_dtype": "f16",
+  "cpu_only": true,
+  "experiment_version": "v1-main",
+  "evaluation": {
+    "max_new_tokens": 8,
+    "instruction": "다음 문제에서 가장 적절한 선택지 하나를 고르세요. 설명 없이 A, B, C, D 중 대문자 한 글자만 출력하세요.",
+    "answer_formats": ["{choice}", "{choice}.", "({choice})", "답: {choice}"]
+  }
+}

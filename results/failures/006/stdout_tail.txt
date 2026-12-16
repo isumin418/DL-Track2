@@ -1,0 +1,18 @@
+[PASS] 문항 형식 - 30행의 필드·선택지·단일 정답 검사
+[PASS] 문항 ID - 고유 ID 30개
+[PASS] 유형별 개수 - {'기초 상식': 10, '산술·수학': 10, '논리 추론': 10}
+[PASS] 정답 위치 - {'B': 8, 'D': 7, 'A': 8, 'C': 7}
+[PASS] 산술 재계산 - 10개 수식 검사
+[PASS] 모델 입력 - 내부 생성 입력 검사
+[MANUAL] 독립 검토 - 상식 출처, 논리·산술식과 질문의 일치, 복수 정답·모호성 및 노출 여부 확인
+-m scripts.validate questions --jsonl data/questions.jsonl 0
+[PASS] 1. CSV 열과 순서 - 스키마와 15열 일치
+[PASS] 2. 상태와 필수 값 - 15행 검사
+[PASS] 3. 측정값 범위 - ok 15행의 양수 범위 검사
+[PASS] 4. 토큰 수 - 기준 {'input_tokens': 256, 'gen_tokens': 128}
+[PASS] 5. 반복 횟수와 번호 - 유효 횟수 {'f32': 5, 'q8_0': 5, 'q4_k_m': 5}, 기준 5회
+[PASS] 6. 중복 실행 - 중복 없는 키 15개
+[PASS] 7. 제외 사유와 대체 실행 - 실행 ID 15개와 대조
+[PASS] 8. 실험 버전 - 버전 ['v1-main']
+[PASS] 9. 파일 바이트 - 정밀도 3종의 파일 크기 검사
+-m scripts.validate perf --csv results/measurements.csv --config results/experiment.json 0

@@ -1,0 +1,438 @@
+run_id,experiment_version,question_id,precision,raw_response,extracted,correct_answer,verdict,format_error
+eval-d8cd9128b407464a80d731679286516f,v1-main,K01,f32,"
+A [end of text]
+
+
+",A,B,False,False
+eval-aa0d7128d3944dbbb5fc9bfab4927c30,v1-main,K02,f32,"
+C [end of text]
+
+
+",C,D,False,False
+eval-e3c987eb3716432686520491bf831abb,v1-main,K03,f32,"
+A [end of text]
+
+
+",A,A,True,False
+eval-34277af0e521498da5e6eb67869584d9,v1-main,K04,f32,"
+D [end of text]
+
+
+",D,D,True,False
+eval-53dd78d296f846138c28f493cd511fd8,v1-main,K05,f32,"
+B [end of text]
+
+
+",B,C,False,False
+eval-96f9eb5755b1445f83fdeda56af8baa3,v1-main,K06,f32,"
+D [end of text]
+
+
+",D,C,False,False
+eval-cee2cea50d6c4cd49fbc7f7b6d3fa850,v1-main,K07,f32,"
+B [end of text]
+
+
+",B,A,False,False
+eval-dd2c1dcbf21144b59332f680a9a6cb0b,v1-main,K08,f32,"
+B [end of text]
+
+
+",B,B,True,False
+eval-563445cfa80a497a9a40fb60609a6c97,v1-main,K09,f32,"
+D [end of text]
+
+
+",D,A,False,False
+eval-356fcf0aa2dd4d46b41348db9077067e,v1-main,K10,f32,"
+B [end of text]
+
+
+",B,B,True,False
+eval-a67c5502d4164b32a7f5bd6397ce0b2e,v1-main,M01,f32,"
+D [end of text]
+
+
+",D,C,False,False
+eval-0a70bc51ce774d8bb47a022131b68092,v1-main,M02,f32,"
+B [end of text]
+
+
+",B,A,False,False
+eval-6afa07d482ee4fe9b3798de4ec62473a,v1-main,M03,f32,"
+D [end of text]
+
+
+",D,D,True,False
+eval-931c56aeb76d48308645bba595763a7e,v1-main,M04,f32,"
+D. 2040
+
+",,D,False,True
+eval-f6549fd1fe144ea5a11b7e2ddb2e8969,v1-main,M05,f32,"
+D [end of text]
+
+
+",D,A,False,False
+eval-b4777252d1ea4f7292e8050edd315744,v1-main,M06,f32,"
+D [end of text]
+
+
+",D,B,False,False
+eval-d8f6a6642ded43cca4f951dc2fbe3b21,v1-main,M07,f32,"
+D. 12 [end of text]
+
+
+",,C,False,True
+eval-d04780fb602746c39737a5efe782a6da,v1-main,M08,f32,"
+B [end of text]
+
+
+",B,B,True,False
+eval-8310719452ad4c1a8a8ca311ec79c2a0,v1-main,M09,f32,"
+D [end of text]
+
+
+",D,D,True,False
+eval-a77f19299d674e86973d8fc00026ad0d,v1-main,M10,f32,"
+D [end of text]
+
+
+",D,A,False,False
+eval-bd24795d2cab4bf2b35b28c14df22c9f,v1-main,L01,f32,"
+C. 민수 [end of text]
+
+
+",,D,False,True
+eval-bcf812a919b046f48df72fc2ac11f4c8,v1-main,L02,f32,"
+A. 지호는 이 �
+
+",,B,False,True
+eval-829af63e9df04ec9b08e56b439b2f5cf,v1-main,L03,f32,"
+B [end of text]
+
+
+",B,A,False,False
+eval-d70a2d1d481540cf86fae102fec587a7,v1-main,L04,f32,"
+D [end of text]
+
+
+",D,C,False,False
+eval-329fe3574cd544a292087a17e949e1c6,v1-main,L05,f32,"
+B. 피아노 [end of text]
+
+
+",,B,False,True
+eval-4262fdd65a63448daa8abdc7b31bf608,v1-main,L06,f32,"
+A. 모든 번역서는
+
+",,C,False,True
+eval-df4beb4e68084f2280c7fa4e3d0274a8,v1-main,L07,f32,"
+A. 둘 다 �
+
+",,A,False,True
+eval-486732c63b34453d902e05357faac733,v1-main,L08,f32,"
+B. 화요일 [end of text]
+
+
+",,D,False,True
+eval-16c82894365b45aaa306dd3f64694401,v1-main,L09,f32,"
+C [end of text]
+
+
+",C,B,False,False
+eval-201833f07b9b491c89b973ad94042a31,v1-main,L10,f32,"
+D [end of text]
+
+
+",D,C,False,False
+eval-fdca8126c05d42c08fecd77d2354bae0,v1-main,K01,q8_0,"
+A [end of text]
+
+
+",A,B,False,False
+eval-0ff722fd629b4fdf90ca0481e9aef6cb,v1-main,K02,q8_0,"
+C [end of text]
+
+
+",C,D,False,False
+eval-c4b792fea10b4b479b40d7f300840298,v1-main,K03,q8_0,"
+A [end of text]
+
+
+",A,A,True,False
+eval-17bbf0b6111d48a6a2b8040eb7cf7571,v1-main,K04,q8_0,"
+D [end of text]
+
+
+",D,D,True,False
+eval-4a83452587e142119771a1bb5a6ec554,v1-main,K05,q8_0,"
+B [end of text]
+
+
+",B,C,False,False
+eval-2420ce2a82b74deba331a0c20e8aeede,v1-main,K06,q8_0,"
+D [end of text]
+
+
+",D,C,False,False
+eval-b1a845550f044458b3b590804e8f8fc7,v1-main,K07,q8_0,"
+B [end of text]
+
+
+",B,A,False,False
+eval-8edcbe889091442ebd4b295d857caed7,v1-main,K08,q8_0,"
+B. K [end of text]
+
+
+",,B,False,True
+eval-7e3862dc2f7f40b989e0d2c39fb42df7,v1-main,K09,q8_0,"
+D [end of text]
+
+
+",D,A,False,False
+eval-7a215c2600e14b76ba2d36f588f5566a,v1-main,K10,q8_0,"
+B [end of text]
+
+
+",B,B,True,False
+eval-4a6d736615174ac6b71d74994a11c19b,v1-main,M01,q8_0,"
+D [end of text]
+
+
+",D,C,False,False
+eval-ad245c0c73ca474b9a013c785b57e11d,v1-main,M02,q8_0,"
+D. 56 [end of text]
+
+
+",,A,False,True
+eval-629c6ffc2e7742268459b576bb972db8,v1-main,M03,q8_0,"
+D [end of text]
+
+
+",D,D,True,False
+eval-5b41db87ac5f4eb1b41fb819bf0abff6,v1-main,M04,q8_0,"
+D. 2040
+
+",,D,False,True
+eval-e4efc86c324c43e6b0264d3493be7ad8,v1-main,M05,q8_0,"
+D [end of text]
+
+
+",D,A,False,False
+eval-03fbf3a617a74ec5af24fbac74a4d5c8,v1-main,M06,q8_0,"
+D. 13 [end of text]
+
+
+",,B,False,True
+eval-86b9f6809a8e4b6e8d15253e999a5b73,v1-main,M07,q8_0,"
+D. 12 [end of text]
+
+
+",,C,False,True
+eval-21e643712cb54818bd3608fca83d2b85,v1-main,M08,q8_0,"
+B. 45 [end of text]
+
+
+",,B,False,True
+eval-9976a5843ded455b8d333107dbace184,v1-main,M09,q8_0,"
+D. 85 [end of text]
+
+
+",,D,False,True
+eval-c40a74ab97a6420c87a732eb825fbb9b,v1-main,M10,q8_0,"
+D [end of text]
+
+
+",D,A,False,False
+eval-efc066b278734565a33a96f355646dd9,v1-main,L01,q8_0,"
+C. 민수 [end of text]
+
+
+",,D,False,True
+eval-cdc2c150b6bf46498379403ab8980078,v1-main,L02,q8_0,"
+A. 지호는 이 �
+
+",,B,False,True
+eval-840d286241994df8a1af6b1124823e0c,v1-main,L03,q8_0,"
+B [end of text]
+
+
+",B,A,False,False
+eval-41b638199ea040b3a0ece10d4a962b85,v1-main,L04,q8_0,"
+D [end of text]
+
+
+",D,C,False,False
+eval-df778a705cf0422cbf59400ed54a7671,v1-main,L05,q8_0,"
+B. 피아노 [end of text]
+
+
+",,B,False,True
+eval-82d98528ad0d4cf69d6d240819cda224,v1-main,L06,q8_0,"
+A. 모든 번역서는
+
+",,C,False,True
+eval-43db5eebb5064153a7dfd5b5d676a267,v1-main,L07,q8_0,"
+A [end of text]
+
+
+",A,A,True,False
+eval-cd77194df8144f42a79faeefa507fc31,v1-main,L08,q8_0,"
+B. 화요일 [end of text]
+
+
+",,D,False,True
+eval-c52f74dff841459d8b669d8a5b361416,v1-main,L09,q8_0,"
+C [end of text]
+
+
+",C,B,False,False
+eval-af9664cc28ba4efca5d797babe80cee5,v1-main,L10,q8_0,"
+D [end of text]
+
+
+",D,C,False,False
+eval-4530c7564f73419997acc0bdda921451,v1-main,K01,q4_k_m,"
+A. 산소 [end of text]
+
+
+",,B,False,True
+eval-dc17e670a459469db0aa52fb73f24b3a,v1-main,K02,q4_k_m,"
+C. 톤 [end of text]
+
+
+",,D,False,True
+eval-bfc1891caf064b2383c0ebc8daec17b2,v1-main,K03,q4_k_m,"
+A [end of text]
+
+
+",A,A,True,False
+eval-4c91c67c2e364550b4cde10b40bf235c,v1-main,K04,q4_k_m,"
+D [end of text]
+
+
+",D,D,True,False
+eval-50e47badb6704adc95fb7c01f1e661d3,v1-main,K05,q4_k_m,"
+B. 질량 [end of text]
+
+
+",,C,False,True
+eval-519d70ecaff044e4bb25d8d4879142fa,v1-main,K06,q4_k_m,"
+D [end of text]
+
+
+",D,C,False,False
+eval-4d7926431d85410c9e2ff1df7d7ffce6,v1-main,K07,q4_k_m,"
+B. 180일
+
+",,A,False,True
+eval-467d3ed20ef24584a158269c51115630,v1-main,K08,q4_k_m,"
+B. K [end of text]
+
+
+",,B,False,True
+eval-1d50ce90afff4936bfd70ce9c5b4aeb1,v1-main,K09,q4_k_m,"
+D. 목성 [end of text]
+
+
+",,A,False,True
+eval-c43a54330f8c4aeaa2317d1bf1a295f6,v1-main,K10,q4_k_m,"
+B [end of text]
+
+
+",B,B,True,False
+eval-b6ac9286d67441289c223b55470f63d7,v1-main,M01,q4_k_m,"
+D. 127 [end of text]
+
+
+",,C,False,True
+eval-6113c97f648243a6b9250a3854250f91,v1-main,M02,q4_k_m,"
+B. 48 [end of text]
+
+
+",,A,False,True
+eval-5f10693791f84bb9b968df5b8e1e5a91,v1-main,M03,q4_k_m,"
+D. 38
+
+직
+
+",,D,False,True
+eval-019854b6430142d28db7d986823e698c,v1-main,M04,q4_k_m,"
+A. 360 [end of text]
+
+
+",,D,False,True
+eval-b545c5f5cf9445fea6dba01f8ead1d87,v1-main,M05,q4_k_m,"
+B. 21 [end of text]
+
+
+",,A,False,True
+eval-d0a30f4795b04794bd630d60ff7f7d50,v1-main,M06,q4_k_m,"
+D. 13 [end of text]
+
+
+",,B,False,True
+eval-9fe369e14cd9413281bb4e67db64b8e1,v1-main,M07,q4_k_m,"
+A. 9 [end of text]
+
+
+",,C,False,True
+eval-c85f082580be40cf82c8941140e2d9af,v1-main,M08,q4_k_m,"
+A. 27 [end of text]
+
+
+",,B,False,True
+eval-d795c105e93a446084143349df722749,v1-main,M09,q4_k_m,"
+D. 85 [end of text]
+
+
+",,D,False,True
+eval-f7e4cdac42454b94b11d7cbd864c4ee3,v1-main,M10,q4_k_m,"
+A. 54 [end of text]
+
+
+",,A,False,True
+eval-621950e04c644f258ce2f00df01160d3,v1-main,L01,q4_k_m,"
+C. 민수 [end of text]
+
+
+",,D,False,True
+eval-5f1bd73846bb4fdf88eecbd466212d1f,v1-main,L02,q4_k_m,"
+A. 지호는 이 �
+
+",,B,False,True
+eval-5d35cb15158e4ae5883c51bf686914e6,v1-main,L03,q4_k_m,"
+B. 빨강 상
+
+",,A,False,True
+eval-037d6c81062645ab91aba9c0e4922371,v1-main,L04,q4_k_m,"
+D. 남쪽 [end of text]
+
+
+",,C,False,True
+eval-7900456e71544cc49670dad21f158dcd,v1-main,L05,q4_k_m,"
+B. 피아노 [end of text]
+
+
+",,B,False,True
+eval-34566dbba9b141088656a588edc17a6f,v1-main,L06,q4_k_m,"
+A. 모든 번역서는
+
+",,C,False,True
+eval-fe7d3d225b02433ea9b3f6264940ed76,v1-main,L07,q4_k_m,"
+A. 둘 다 �
+
+",,A,False,True
+eval-e47efa851e594280bf62684fa35883fc,v1-main,L08,q4_k_m,"
+A. 월요일 [end of text]
+
+
+",,D,False,True
+eval-761bb6f8b88a4125a124def1d77a4cd5,v1-main,L09,q4_k_m,"
+C. 팬이 멈
+
+",,B,False,True
+eval-0e65790c5eec471083ede2475e5380f6,v1-main,L10,q4_k_m,"
+A. 첫째 카
+
+",,C,False,True

@@ -1,0 +1,3 @@
+{"question_id": "K11", "category": "기초 상식", "question": "국제단위계(SI)에서 시간의 기본 단위는 무엇인가?", "choices": {"A": "분", "B": "시간", "C": "일", "D": "초"}, "correct_answer": "D", "rationale": "시간의 기본 단위는 초(s)이다. https://www.nist.gov/pml/owm/metric-si/si-units"}
+{"question_id": "M11", "category": "산술·수학", "question": "84를 7로 나눈 값에 6을 더하면 얼마인가?", "choices": {"A": "18", "B": "12", "C": "16", "D": "20"}, "correct_answer": "A", "rationale": "84를 7로 나누면 12이고 여기에 6을 더하면 18이다.", "expression": "84/7+6"}
+{"question_id": "L11", "category": "논리 추론", "question": "모든 초록 구슬은 유리로 만들어졌다. 이 구슬은 초록색이다. 이 구슬의 재료는 무엇인가?", "choices": {"A": "유리", "B": "나무", "C": "철", "D": "종이"}, "correct_answer": "A", "rationale": "초록 구슬에 적용되는 규칙에 따라 재료가 유리이다."}

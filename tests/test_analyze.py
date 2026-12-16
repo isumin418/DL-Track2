@@ -73,9 +73,11 @@ def experiment(tmp_path, monkeypatch):
             rid = f"pred-{i}-{q}"
             folder = record(rid, p, cfg, str(q).encode(), stage="accuracy")
             response = ("BA?", "AB?", "AAA")[i][q] if q < 3 else "A"
+            if q == 3:
+                response = "A [end of text]"
             (folder / "stdout.txt").write_text(response, encoding="utf-8")
             data["pred"].append({v.RUN: rid, v.VERSION: version, ev.QID: str(q), v.PRECISION: p,
-                                 **ev.score_response(response, "A", table)})
+                                 **ev.score_response(response, "A", table, completion=True)})
     data["perf"].append({**data["perf"][0], v.RUN: "retry-needed", v.STATUS: v.EXCLUDED,
                          v.REASON: "length", v.REPLACEMENT: "perf-0-1", v.DECODE_TPS: 900})
     layout = kv.Layout(24, 2, 64, "f16", 2)

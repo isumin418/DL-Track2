@@ -1,0 +1,13 @@
+{
+  "command": [
+    "powershell.exe",
+    "-NoProfile",
+    "-NonInteractive",
+    "-File",
+    ".\\run_all.ps1",
+    "--dry-run"
+  ],
+  "cwd": "C:\\work\\DL-Track2",
+  "label": "",
+  "timeout": null
+}

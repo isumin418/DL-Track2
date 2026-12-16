@@ -132,7 +132,7 @@ def accuracy(rows, raw, cfg, hashes):
         if (p, q) in answers or questions.setdefault(q, identity) != identity:
             raise ValueError(f"{q}: duplicate or inconsistent question")
         with (folder / "stdout.txt").open(encoding="utf-8", newline="") as stream:
-            score = ev.score_response(stream.read(), row[ev.ANSWER], table)
+            score = ev.score_response(stream.read(), row[ev.ANSWER], table, completion=True)
         if any(row[k] != ("" if x is None else str(x)) for k, x in score.items()):
             raise ValueError(f"{folder}: inconsistent score")
         answers[p, q] = {**row, **score}

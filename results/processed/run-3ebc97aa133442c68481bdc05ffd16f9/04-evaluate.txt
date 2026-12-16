@@ -1,0 +1,2 @@
+results\processed\run-3ebc97aa133442c68481bdc05ffd16f9\predictions.csv
+{"f32": {"total": 30, "correct": 7, "accuracy_pct": 23.333333333333332, "format_errors": 8, "baseline_matches": 22, "baseline_match_pct": 73.33333333333333}, "q8_0": {"total": 30, "correct": 5, "accuracy_pct": 16.666666666666668, "format_errors": 12, "baseline_matches": 17, "baseline_match_pct": 56.666666666666664}, "q4_k_m": {"total": 30, "correct": 3, "accuracy_pct": 10.0, "format_errors": 26, "baseline_matches": 4, "baseline_match_pct": 13.333333333333334}}

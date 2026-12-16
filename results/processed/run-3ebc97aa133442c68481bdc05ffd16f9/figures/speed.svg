@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="394" viewBox="0 0 960 394">
+<rect width="960" height="394" fill="white"/>
+<g font-family="Malgun Gothic, sans-serif" fill="#152f45">
+<text x="24" y="34" font-size="22">처리 속도 · token/s</text>
+<text x="24" y="78" font-size="18">Prefill</text>
+<text x="24" y="104" font-size="14">평균 ± 표본표준편차</text>
+<path d="M120.0 120V378" stroke="#a5b7c1"/>
+<text x="24" y="155" font-size="15">F32</text>
+<rect x="120.0" y="143" width="190.0" height="14" fill="#086e77"/>
+<text x="324" y="155" font-size="14">569.13 ± 36.92</text>
+<text x="24" y="240" font-size="15">Q8_0</text>
+<rect x="120.0" y="228" width="117.35003478982028" height="14" fill="#086e77"/>
+<text x="324" y="240" font-size="14">351.51 ± 30.59</text>
+<text x="24" y="325" font-size="15">Q4_K_M</text>
+<rect x="120.0" y="313" width="105.11139770738598" height="14" fill="#086e77"/>
+<text x="324" y="325" font-size="14">314.85 ± 14.79</text>
+<text x="500" y="78" font-size="18">Decode</text>
+<text x="500" y="104" font-size="14">평균 ± 표본표준편차</text>
+<path d="M596.0 120V378" stroke="#a5b7c1"/>
+<text x="500" y="155" font-size="15">F32</text>
+<rect x="596.0" y="143" width="72.7820006719301" height="14" fill="#086e77"/>
+<text x="800" y="155" font-size="14">36.49 ± 2.00</text>
+<text x="500" y="240" font-size="15">Q8_0</text>
+<rect x="596.0" y="228" width="176.88224424659833" height="14" fill="#086e77"/>
+<text x="800" y="240" font-size="14">88.67 ± 5.38</text>
+<text x="500" y="325" font-size="15">Q4_K_M</text>
+<rect x="596.0" y="313" width="190.0" height="14" fill="#086e77"/>
+<text x="800" y="325" font-size="14">95.25 ± 4.85</text>
+</g></svg>
