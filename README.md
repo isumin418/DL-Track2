@@ -1,8 +1,5 @@
-# 트랙 2 · Qwen2.5-0.5B-Instruct의 CPU 정밀도 비교
+# Qwen2.5-0.5B-Instruct의 CPU 정밀도 비교
 
-**2415070 이수민** · 실험 버전 v1-main · 필수 문항 2-1~2-4
-
-보고서는 [report.pdf](report.pdf), 측정표는 [results/table.md](results/table.md), AI 검증 기록은 [ai_log.md](ai_log.md)에서 확인할 수 있다. ZIP을 짧은 경로에 풀고 이 README가 있는 폴더에서 Windows PowerShell을 연다. 모든 코드 블록은 같은 창에서 순서대로 실행한다. 별도 AI 도구는 필요 없다.
 
 ## 1. 기존 결과 확인
 
